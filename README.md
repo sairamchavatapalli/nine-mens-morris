@@ -11,12 +11,15 @@ General Java coding Standards were used for implementation of this game.
 
 ## 2 Execution
 
-Java Main
+```Java Main```
 
 ## 3 Development Environment
 
 IntelliJ IDEA Version: 2022.2.3
+
 openjdk version "11.0.16.1" 2022-08-12 LTS
+
 OpenJDK Runtime Environment Corretto-11.0.16.9.1 (build 11.0.16.1+9-LTS)
+
 OpenJDK 64-Bit Server VM Corretto-11.0.16.9.1 (build 11.0.16.1+9-LTS, mixed mode)
 
