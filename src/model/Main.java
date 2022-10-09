@@ -1,5 +1,21 @@
+package model;
+
+import gui.*;
+
+import javax.swing.*;
+import java.awt.*;
+
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello world!");
+        JFrame game = new JFrame("Nine Men's Morris");
+
+        Board boardPanel = new Board();
+
+        game.add(boardPanel, BorderLayout.CENTER);
+
+        game.setSize(600, 700);
+
+        game.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        game.setVisible(true);
     }
 }
