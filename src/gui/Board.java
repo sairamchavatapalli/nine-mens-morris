@@ -2,6 +2,8 @@ package gui;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -35,6 +37,8 @@ public class Board extends JPanel {
             {19, 21, 23},
             {14, 22},
     };
+    private int[] positionsState = new int[24];
+
     static {
         List<List<Integer>> posToNeigh = new ArrayList<List<Integer>>();
 
@@ -43,12 +47,16 @@ public class Board extends JPanel {
         }
 
         POSITION_TO_NEIGHBOURS = Collections.unmodifiableList(posToNeigh);
+
     }
 
-    public void Board() {
+    public Board() {
+        // Adding the listener for mouse events
+        addMouseListener(new Controller());
         repaint();
     }
 
+    // Find the cordinates of the given position
     Point getPositionCoords(int position) {
         Point result = new Point();
 
@@ -80,15 +88,55 @@ public class Board extends JPanel {
     }
 
     @Override
+    // Creating the UI by overiding paint component
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         super.setBackground(Color.cyan);
 
+        // Draw the lines between adjacent points
         for (int i = 0; i < 24; i++) {
             for (int j : POSITION_TO_NEIGHBOURS.get(i)) {
                 Point start = getPositionCoords(i);
                 Point end = getPositionCoords(j);
                 g.drawLine(start.x, start.y, end.x, end.y);
+            }
+        }
+
+        for (int i = 0; i < 24; i++) {
+            Point coords = getPositionCoords(i);
+            g.fillOval(coords.x - 5, coords.y - 5, 10, 10);
+        }
+
+        // Create pieces on the board
+        for (int i = 0; i < 24; i++) {
+            if (positionsState[i] == 1) {
+                g.setColor(Color.WHITE);
+                Point coords = getPositionCoords(i);
+                g.fillOval(coords.x - 20, coords.y - 20, 40, 40);
+
+                g.setColor(Color.BLACK);
+                g.drawOval(coords.x - 20, coords.y - 20, 40, 40);
+            }
+        }
+
+    }
+
+    private class Controller extends MouseAdapter {
+        @Override
+        // Trigger when mouse clicked on the board and find the positions
+        public void mouseClicked(MouseEvent e) {
+            int x = e.getX();
+            int y = e.getY();
+
+            for (int i = 0; i < 24; i++) {
+                Point coords = getPositionCoords(i);
+
+                if (coords.x - 20 <= x && x <= coords.x + 20
+                        && coords.y - 20 <= y && y <= coords.y + 20) {
+                    positionsState[i] = 1;
+                    repaint();
+                    break;
+                }
             }
         }
     }
