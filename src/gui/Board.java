@@ -38,6 +38,7 @@ public class Board extends JPanel {
             {14, 22},
     };
     private int[] positionsState = new int[24];
+    private int currentPlayer = 0;
 
     static {
         List<List<Integer>> posToNeigh = new ArrayList<List<Integer>>();
@@ -87,6 +88,10 @@ public class Board extends JPanel {
         return result;
     }
 
+    private void tooglePlayer() {
+        currentPlayer = (currentPlayer + 1) % 2;
+    }
+
     @Override
     // Creating the UI by overiding paint component
     protected void paintComponent(Graphics g) {
@@ -109,16 +114,26 @@ public class Board extends JPanel {
 
         // Create pieces on the board
         for (int i = 0; i < 24; i++) {
-            if (positionsState[i] == 1) {
-                g.setColor(Color.WHITE);
+            if(positionsState[i] != 0){
+                if (positionsState[i] == 1) {
+                    g.setColor(Color.WHITE);
+                } else {
+                    g.setColor(Color.BLACK);
+                }
                 Point coords = getPositionCoords(i);
                 g.fillOval(coords.x - 20, coords.y - 20, 40, 40);
-
-                g.setColor(Color.BLACK);
                 g.drawOval(coords.x - 20, coords.y - 20, 40, 40);
             }
+
         }
 
+    }
+
+    public boolean isMoveValid(int position) {
+        if (positionsState[position] != 0) {
+            return false;
+        }
+        return true;
     }
 
     private class Controller extends MouseAdapter {
@@ -133,7 +148,14 @@ public class Board extends JPanel {
 
                 if (coords.x - 20 <= x && x <= coords.x + 20
                         && coords.y - 20 <= y && y <= coords.y + 20) {
-                    positionsState[i] = 1;
+                    if (isMoveValid(i)) {
+                        if (currentPlayer == 0) {
+                            positionsState[i] = 1;
+                        } else {
+                            positionsState[i] = 2;
+                        }
+                        tooglePlayer();
+                    }
                     repaint();
                     break;
                 }
