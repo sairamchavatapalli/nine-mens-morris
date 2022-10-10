@@ -9,6 +9,7 @@ public class Main {
     public static void main(String[] args) {
         JFrame game = new JFrame("Nine Men's Morris");
 
+        // Creating the UI board
         Board boardPanel = new Board();
 
         game.add(boardPanel, BorderLayout.CENTER);
