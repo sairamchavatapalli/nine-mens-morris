@@ -39,6 +39,8 @@ public class Board extends JPanel {
     };
     private int[] positionsState = new int[24];
     private int currentPlayer = 0;
+    public static final int NUMBER_OF_STARTING_PIECES = 9;
+    private int[] playerToUnputPieces = new int[2];
 
     static {
         List<List<Integer>> posToNeigh = new ArrayList<List<Integer>>();
@@ -48,12 +50,13 @@ public class Board extends JPanel {
         }
 
         POSITION_TO_NEIGHBOURS = Collections.unmodifiableList(posToNeigh);
-
     }
+
 
     public Board() {
         // Adding the listener for mouse events
         addMouseListener(new Controller());
+        playerToUnputPieces[0] = playerToUnputPieces[1] = NUMBER_OF_STARTING_PIECES;
         repaint();
     }
 
@@ -90,6 +93,10 @@ public class Board extends JPanel {
 
     private void tooglePlayer() {
         currentPlayer = (currentPlayer + 1) % 2;
+    }
+
+    private void decreaseUnputPiecesOfCurrentPlayer() {
+        playerToUnputPieces[currentPlayer]--;
     }
 
     @Override
@@ -133,6 +140,9 @@ public class Board extends JPanel {
         if (positionsState[position] != 0) {
             return false;
         }
+        if(playerToUnputPieces[currentPlayer] < 1){
+            return  false;
+        }
         return true;
     }
 
@@ -154,6 +164,7 @@ public class Board extends JPanel {
                         } else {
                             positionsState[i] = 2;
                         }
+                        decreaseUnputPiecesOfCurrentPlayer();
                         tooglePlayer();
                     }
                     repaint();
