@@ -81,6 +81,10 @@ public class BoardState {
         return playerToUnputPieces[currentPlayer];
     }
 
+    private void decreaseUnputPiecesOfCurrentPlayer() {
+        playerToUnputPieces[currentPlayer]--;
+    }
+
     private void putOnBoard(int position, int player) {
         positionsState[position] = player + 1;
     }
@@ -90,6 +94,9 @@ public class BoardState {
     }
 
     public void makeMove(Move move) {
+        if (move.getFromPosition() == -1) {
+            decreaseUnputPiecesOfCurrentPlayer();
+        }
         putOnBoard(move.getToPosition(), currentPlayer);
         tooglePlayer();
     }
