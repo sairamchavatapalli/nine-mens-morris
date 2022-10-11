@@ -1,0 +1,134 @@
+package gui;
+
+import model.BoardState;
+import model.Move;
+
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.Point;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+
+import javax.swing.JPanel;
+
+public class BoardController extends JPanel {
+    private BoardState board;
+    private BoardUI.MoveExecutor moveExecutor;
+    private Move move;
+    private boolean doMakeMove;
+
+    public BoardController() {
+        addMouseListener(new Controller());
+    }
+
+    public void setBoard(BoardState board, BoardUI.MoveExecutor moveExecutor) {
+        this.board = board;
+        this.doMakeMove = false;
+        this.move = null;
+        this.moveExecutor = moveExecutor;
+        repaint();
+    }
+
+    public void makeMove() {
+        this.doMakeMove = true;
+    }
+
+    Point getPositionCoords(int position) {
+        Point result = new Point();
+
+        int margin = 30;
+        int width = getSize().width - 2 * margin;
+        int height = getSize().height - 2 * margin;
+        int metric = Math.min(width, height);
+        int positionSpace = metric / 6;
+
+        int row = position / 3;
+        if (row < 3) {
+            result.x = row * positionSpace + (position % 3) * (metric - 2 * row * positionSpace) / 2;
+            result.y = row * positionSpace;
+        } else if (row == 3) {
+            result.x = (position % 3) * positionSpace;
+            result.y = row * positionSpace;
+        } else {
+            Point point = getPositionCoords(23 - position);
+            point.x -= margin;
+            point.y -= margin;
+            result.x = metric - point.x;
+            result.y = metric - point.y;
+        }
+
+        result.x += margin;
+        result.y += margin;
+
+        return result;
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        super.setBackground(Color.CYAN);
+
+        for (int i = 0; i < 24; i++) {
+            for (int j : BoardState.POSITION_TO_NEIGHBOURS.get(i)) {
+                Point start = getPositionCoords(i);
+                Point end = getPositionCoords(j);
+                g.drawLine(start.x, start.y, end.x, end.y);
+            }
+        }
+
+        for (int i = 0; i < 24; i++) {
+            Point coords = getPositionCoords(i);
+            g.fillOval(coords.x - 5, coords.y - 5, 10, 10);
+        }
+
+        for (int i = 0; i < 24; i++) {
+            if (board.getPositionState(i) != 0 ) {
+                if (board.getPositionState(i) == 1
+                ) {
+                    g.setColor(Color.WHITE);
+                } else {
+                    g.setColor(Color.BLACK);
+                }
+
+                Point coords = getPositionCoords(i);
+                g.fillOval(coords.x - 20, coords.y - 20, 40, 40);
+
+                g.setColor(Color.BLACK);
+                g.drawOval(coords.x - 20, coords.y - 20, 40, 40);
+            }
+        }
+    }
+
+    private class Controller extends MouseAdapter {
+        @Override
+        public void mouseClicked(MouseEvent e) {
+
+            int x = e.getX();
+            int y = e.getY();
+
+            for (int i = 0; i < 24; i++) {
+                Point coords = getPositionCoords(i);
+
+                if (coords.x - 20 <= x && x <= coords.x + 20
+                        && coords.y - 20 <= y && y <= coords.y + 20) {
+                    if (board.getPositionState(i) == 0) {
+                        move = new Move(i);
+                    }
+
+                    if (move != null) {
+                        if (board.isMoveValid(move)) {
+                            moveExecutor.makeMove(move);
+                            doMakeMove = false;
+                            repaint();
+                            break;
+                        }
+                        else {
+                            move = null;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
