@@ -46,6 +46,7 @@ public class BoardState {
         POSITION_TO_NEIGHBOURS = Collections.unmodifiableList(posToNeigh);
 
     }
+
     private int[] positionsState;
     private int currentPlayer;
     private int[] playerToUnputPieces;
@@ -89,6 +90,10 @@ public class BoardState {
         positionsState[position] = player + 1;
     }
 
+    private void removeFromBoard(int position) {
+        positionsState[position] = 0;
+    }
+
     private void tooglePlayer() {
         currentPlayer = getOtherPlayer();
     }
@@ -96,6 +101,8 @@ public class BoardState {
     public void makeMove(Move move) {
         if (move.getFromPosition() == -1) {
             decreaseUnputPiecesOfCurrentPlayer();
+        } else {
+            removeFromBoard(move.getFromPosition());
         }
         putOnBoard(move.getToPosition(), currentPlayer);
         tooglePlayer();
@@ -105,8 +112,14 @@ public class BoardState {
         if (positionsState[move.getToPosition()] != 0) {
             return false;
         }
-        if (getUnputPiecesOfCurrentPlayer() == 0) {
-            return false;
+        if (move.getFromPosition() != -1) {
+            if (getUnputPiecesOfCurrentPlayer() > 0) {
+                return false;
+            }
+        } else {
+            if (getUnputPiecesOfCurrentPlayer() == 0) {
+                return false;
+            }
         }
 
         return true;

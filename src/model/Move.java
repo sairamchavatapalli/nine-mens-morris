@@ -13,6 +13,16 @@ public final class Move {
         this.fromPosition = -1;
     }
 
+    public Move(int fromPosition, int toPosition) {
+        if (toPosition < 0 || toPosition >= BoardState.NUMBER_OF_POSITIONS
+                || fromPosition < -1 || fromPosition >= BoardState.NUMBER_OF_POSITIONS) {
+            throw new IllegalArgumentException();
+        }
+
+        this.fromPosition = fromPosition;
+        this.toPosition = toPosition;
+    }
+
     public int getToPosition() {
         return toPosition;
     }

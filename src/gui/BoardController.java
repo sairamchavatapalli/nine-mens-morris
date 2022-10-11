@@ -15,6 +15,7 @@ public class BoardController extends JPanel {
     private BoardState board;
     private BoardUI.MoveExecutor moveExecutor;
     private Move move;
+    private int positionSelected;
     private boolean doMakeMove;
 
     public BoardController() {
@@ -26,6 +27,7 @@ public class BoardController extends JPanel {
         this.doMakeMove = false;
         this.move = null;
         this.moveExecutor = moveExecutor;
+        this.positionSelected = -1;
         repaint();
     }
 
@@ -83,8 +85,10 @@ public class BoardController extends JPanel {
 
         for (int i = 0; i < 24; i++) {
             if (board.getPositionState(i) != 0 ) {
-                if (board.getPositionState(i) == 1
-                ) {
+                if (positionSelected == i) {
+                    g.setColor(Color.RED);
+                }
+                else if (board.getPositionState(i) == 1) {
                     g.setColor(Color.WHITE);
                 } else {
                     g.setColor(Color.BLACK);
@@ -112,20 +116,33 @@ public class BoardController extends JPanel {
                 if (coords.x - 20 <= x && x <= coords.x + 20
                         && coords.y - 20 <= y && y <= coords.y + 20) {
                     if (board.getPositionState(i) == 0) {
-                        move = new Move(i);
+                        if (positionSelected == -1) {
+                            move = new Move(i);
+                        } else {
+                            move = new Move(positionSelected, i);
+                        }
+                    }
+                    else if (board.getPositionState(i) == board.getCurrentPlayer() + 1) {
+                        if (positionSelected == -1) {
+                            positionSelected = i;
+                        } else if (positionSelected == i) {
+                            positionSelected = -1;
+                        } else {
+                            positionSelected = i;
+                        }
                     }
 
                     if (move != null) {
                         if (board.isMoveValid(move)) {
                             moveExecutor.makeMove(move);
                             doMakeMove = false;
-                            repaint();
-                            break;
                         }
                         else {
                             move = null;
                         }
                     }
+                    repaint();
+                    break;
                 }
             }
         }
