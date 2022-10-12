@@ -18,6 +18,8 @@ public class BoardController extends JPanel {
     private int positionSelected;
     private boolean doMakeMove;
 
+    private boolean millFormed;
+
     public BoardController() {
         addMouseListener(new Controller());
     }
@@ -27,6 +29,7 @@ public class BoardController extends JPanel {
         this.doMakeMove = false;
         this.move = null;
         this.moveExecutor = moveExecutor;
+        this.millFormed = false;
         this.positionSelected = -1;
         repaint();
     }
@@ -84,11 +87,13 @@ public class BoardController extends JPanel {
         }
 
         for (int i = 0; i < 24; i++) {
-            if (board.getPositionState(i) != 0 ) {
+            if (move != null && i == move.getFromPosition()) {
+                continue;
+            }
+            if (board.getPositionState(i) != 0 || (move != null && move.getToPosition() == i)) {
                 if (positionSelected == i) {
                     g.setColor(Color.RED);
-                }
-                else if (board.getPositionState(i) == 1) {
+                } else if (board.getPositionState(i) == 1 || (move != null && move.getToPosition() == i && board.getCurrentPlayer() == 0) ) {
                     g.setColor(Color.WHITE);
                 } else {
                     g.setColor(Color.BLACK);
@@ -115,30 +120,50 @@ public class BoardController extends JPanel {
 
                 if (coords.x - 20 <= x && x <= coords.x + 20
                         && coords.y - 20 <= y && y <= coords.y + 20) {
-                    if (board.getPositionState(i) == 0) {
-                        if (positionSelected == -1) {
-                            move = new Move(i);
-                        } else {
-                            move = new Move(positionSelected, i);
-                        }
-                    }
-                    else if (board.getPositionState(i) == board.getCurrentPlayer() + 1) {
-                        if (positionSelected == -1) {
-                            positionSelected = i;
-                        } else if (positionSelected == i) {
-                            positionSelected = -1;
-                        } else {
-                            positionSelected = i;
-                        }
-                    }
+                    if (millFormed) {
+                        if (board.getPositionState(i) == board.getOtherPlayer() + 1) {
+                            boolean areAllOtherPlayerPiecesFromMill = board.areAllPiecesFromMill(board.getOtherPlayer());
 
-                    if (move != null) {
-                        if (board.isMoveValid(move)) {
-                            moveExecutor.makeMove(move);
-                            doMakeMove = false;
+                            if (areAllOtherPlayerPiecesFromMill || !board.doesPieceCompleteMill(-1, i, board.getOtherPlayer())) {
+                                move = new Move(move.getFromPosition(), move.getToPosition(), i);
+                                if (board.isMoveValid(move)) {
+                                    moveExecutor.makeMove(move);
+                                    move = null;
+                                    millFormed = false;
+                                    doMakeMove = false;
+                                }
+                            }
                         }
-                        else {
-                            move = null;
+                    } else {
+                        if (board.getPositionState(i) == 0) {
+                            if (positionSelected == -1) {
+                                move = new Move(i);
+                            } else {
+                                move = new Move(positionSelected, i);
+                            }
+                        } else if (board.getPositionState(i) == board.getCurrentPlayer() + 1) {
+                            if (positionSelected == -1) {
+                                positionSelected = i;
+                            } else if (positionSelected == i) {
+                                positionSelected = -1;
+                            } else {
+                                positionSelected = i;
+                            }
+                        }
+
+                        if (move != null) {
+                            if (board.isMoveValid(move)) {
+                                positionSelected = -1;
+                                if (board.doesPieceCompleteMill(move.getFromPosition(), move.getToPosition(), board.getCurrentPlayer())) {
+                                    millFormed = true;
+                                } else {
+                                    moveExecutor.makeMove(move);
+                                    doMakeMove = false;
+                                    move = null;
+                                }
+                            } else {
+                                move = null;
+                            }
                         }
                     }
                     repaint();

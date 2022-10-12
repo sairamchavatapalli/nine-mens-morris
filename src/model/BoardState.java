@@ -38,6 +38,26 @@ public class BoardState {
             {14, 22},
     };
 
+    public static final List<List<Integer>> POSSIBLE_MILLS;
+    private static final Integer[][] possibleMillsArrsy = {
+            {0, 1, 2},
+            {3, 4, 5},
+            {6, 7, 8},
+            {9, 10, 11},
+            {12, 13, 14},
+            {15, 16, 17},
+            {18, 19, 20},
+            {21, 22, 23},
+            {0, 9, 21},
+            {3, 10, 18},
+            {6, 11, 15},
+            {1, 4, 7},
+            {16, 19, 22},
+            {8, 12, 17},
+            {5, 13, 20},
+            {2, 14, 23},
+    };
+
     static {
         List<List<Integer>> posToNeigh = new ArrayList<List<Integer>>();
 
@@ -46,6 +66,14 @@ public class BoardState {
         }
 
         POSITION_TO_NEIGHBOURS = Collections.unmodifiableList(posToNeigh);
+
+        List<List<Integer>> possMills = new ArrayList<List<Integer>>();
+
+        for (int i = 0; i < possibleMillsArrsy.length; i++) {
+            possMills.add(Collections.unmodifiableList(Arrays.asList(possibleMillsArrsy[i])));
+        }
+
+        POSSIBLE_MILLS = Collections.unmodifiableList(possMills);
 
     }
 
@@ -103,6 +131,16 @@ public class BoardState {
         return playerToRemainingPieces[currentPlayer];
     }
 
+    public boolean areAllPiecesFromMill(int player) {
+        for (int i = 0; i < positionsState.length; i++) {
+            if (positionsState[i] == player + 1 && !doesPieceCompleteMill(-1, i, player)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private void tooglePlayer() {
         currentPlayer = getOtherPlayer();
     }
@@ -114,6 +152,11 @@ public class BoardState {
             removeFromBoard(move.getFromPosition());
         }
         putOnBoard(move.getToPosition(), currentPlayer);
+
+        if (move.getPositionOfTakenPiece() != -1) {
+            removeFromBoard(move.getPositionOfTakenPiece());
+            playerToRemainingPieces[getOtherPlayer()]--;
+        }
         tooglePlayer();
     }
 
@@ -137,6 +180,28 @@ public class BoardState {
         }
 
         return true;
+    }
+
+    public boolean doesPieceCompleteMill(int removeFromPosition, int position, int player) {
+        int positionState = player + 1;
+
+        for (List<Integer> millCoords : POSSIBLE_MILLS) {
+            if (millCoords.contains(position)) {
+                boolean result = true;
+                for (int i : millCoords) {
+                    if (i == removeFromPosition) {
+                        result = false;
+                    } else if (i != position && positionsState[i] != positionState) {
+                        result = false;
+                    }
+                }
+                if (result) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }
 

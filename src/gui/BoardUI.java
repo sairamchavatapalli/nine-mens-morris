@@ -23,7 +23,6 @@ public class BoardUI extends JFrame {
 
             if (currentGame.getCurrentPlayer() == 1) {
                 statusLabel.setText("Player 2 move");
-
             } else {
                 statusLabel.setText("Player 1 move");
             }
