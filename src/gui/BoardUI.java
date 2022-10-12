@@ -22,9 +22,17 @@ public class BoardUI extends JFrame {
             boardPanel.repaint();
 
             if (currentGame.getCurrentPlayer() == 1) {
-                statusLabel.setText("Player 2 move");
+                if (currentGame.hasCurrentPlayerLost()) {
+                    statusLabel.setText("Player 1 won!");
+                } else {
+                    statusLabel.setText("Player 2 move");
+                }
             } else {
-                statusLabel.setText("Player 1 move");
+                if (currentGame.hasCurrentPlayerLost()) {
+                    statusLabel.setText("Player 2 won!");
+                } else {
+                    statusLabel.setText("Player 1 move");
+                }
             }
         }
 

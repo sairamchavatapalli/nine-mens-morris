@@ -10,7 +10,7 @@ public class BoardState {
     public static final int NUMBER_OF_STARTING_PIECES = 9;
     public static final List<List<Integer>> POSITION_TO_NEIGHBOURS;
 
-    public static final boolean IS_FLYING_ALLOWED = false;
+    public static final boolean IS_FLYING_ALLOWED = true;
     private static final Integer[][] positionToNeighboursArray = {
             {1, 9},
             {0, 2, 4},
@@ -158,6 +158,46 @@ public class BoardState {
             playerToRemainingPieces[getOtherPlayer()]--;
         }
         tooglePlayer();
+    }
+
+    public boolean hasCurrentPlayerLost() {
+        return getRemainingPiecesOfCurrentPlayer() < 3
+                || hasPlayerValidMoves();
+    }
+
+    public boolean hasPlayerValidMoves() {
+
+        if (getUnputPiecesOfCurrentPlayer() > 0) {
+            for (int i = 0; i < positionsState.length; i++) {
+                if (positionsState[i] == 0) {
+                    return false;
+                }
+            }
+        } else {
+            if (getRemainingPiecesOfCurrentPlayer() > 3 || !IS_FLYING_ALLOWED) {
+                for (int i = 0; i < positionsState.length; i++) {
+                    if (positionsState[i] == currentPlayer + 1) {
+                        for (int neighbour : POSITION_TO_NEIGHBOURS.get(i)) {
+                            if (positionsState[neighbour] == 0) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+            } else {
+                for (int i = 0; i < positionsState.length; i++) {
+                    if (positionsState[i] == currentPlayer + 1) {
+                        for (int j = 0; j < positionsState.length; j++) {
+                            if (positionsState[j] == 0) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return true;
     }
 
     public boolean isMoveValid(Move move) {
