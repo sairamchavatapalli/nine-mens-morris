@@ -38,6 +38,7 @@ public class BoardController extends JPanel {
         this.doMakeMove = true;
     }
 
+    // Find the cordinates for the selected position
     Point getPositionCoords(int position) {
         Point result = new Point();
 
@@ -68,11 +69,13 @@ public class BoardController extends JPanel {
         return result;
     }
 
+    // Created UI by overriding the paint method of swing
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         super.setBackground(Color.CYAN);
 
+        // Creates the board layout
         for (int i = 0; i < 24; i++) {
             for (int j : BoardState.POSITION_TO_NEIGHBOURS.get(i)) {
                 Point start = getPositionCoords(i);
@@ -81,15 +84,19 @@ public class BoardController extends JPanel {
             }
         }
 
+        // Place the ovals on the 24 positions
         for (int i = 0; i < 24; i++) {
             Point coords = getPositionCoords(i);
             g.fillOval(coords.x - 5, coords.y - 5, 10, 10);
         }
 
+        // Placing pieces on selected postion
         for (int i = 0; i < 24; i++) {
             if (move != null && i == move.getFromPosition()) {
                 continue;
             }
+
+            // Pick the color based on the player
             if (board.getPositionState(i) != 0 || (move != null && move.getToPosition() == i)) {
                 if (positionSelected == i) {
                     g.setColor(Color.RED);
@@ -108,7 +115,10 @@ public class BoardController extends JPanel {
         }
     }
 
+
     private class Controller extends MouseAdapter {
+
+        // Triggered when mouse event happened
         @Override
         public void mouseClicked(MouseEvent e) {
 
@@ -116,14 +126,19 @@ public class BoardController extends JPanel {
             int y = e.getY();
 
             for (int i = 0; i < 24; i++) {
+
+                // Get the cordinates for the selected postion
                 Point coords = getPositionCoords(i);
 
                 if (coords.x - 20 <= x && x <= coords.x + 20
                         && coords.y - 20 <= y && y <= coords.y + 20) {
+
+                    // IF mill is formed remove the opponent piece
                     if (millFormed) {
                         if (board.getPositionState(i) == board.getOtherPlayer() + 1) {
                             boolean areAllOtherPlayerPiecesFromMill = board.areAllPiecesFromMill(board.getOtherPlayer());
 
+                            // Remove the opponent piece if the piece is not from the mill
                             if (areAllOtherPlayerPiecesFromMill || !board.doesPieceCompleteMill(-1, i, board.getOtherPlayer())) {
                                 move = new Move(move.getFromPosition(), move.getToPosition(), i);
                                 if (board.isMoveValid(move)) {
@@ -135,12 +150,14 @@ public class BoardController extends JPanel {
                             }
                         }
                     } else {
+                        // Initializg the move if selected position is empty
                         if (board.getPositionState(i) == 0) {
                             if (positionSelected == -1) {
                                 move = new Move(i);
                             } else {
                                 move = new Move(positionSelected, i);
                             }
+                            // Moving the piece from one place to other empty place
                         } else if (board.getPositionState(i) == board.getCurrentPlayer() + 1) {
                             if (positionSelected == -1) {
                                 positionSelected = i;
@@ -152,11 +169,14 @@ public class BoardController extends JPanel {
                         }
 
                         if (move != null) {
+                            // Check whether move is valid or not
                             if (board.isMoveValid(move)) {
                                 positionSelected = -1;
+                                // Checking for if the piece complete the mill
                                 if (board.doesPieceCompleteMill(move.getFromPosition(), move.getToPosition(), board.getCurrentPlayer())) {
                                     millFormed = true;
                                 } else {
+                                    // Execute the move
                                     moveExecutor.makeMove(move);
                                     doMakeMove = false;
                                     move = null;

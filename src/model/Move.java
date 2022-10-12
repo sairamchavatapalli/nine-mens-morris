@@ -39,14 +39,17 @@ public final class Move {
         this.positionOfTakenPiece = positionOfTakenPiece;
     }
 
+    // Return the source position
     public int getToPosition() {
         return toPosition;
     }
 
+    // Return the destination position
     public int getFromPosition() {
         return fromPosition;
     }
 
+    // Return the position of removing piece
     public int getPositionOfTakenPiece() {
         return positionOfTakenPiece;
     }

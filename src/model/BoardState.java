@@ -95,6 +95,7 @@ public class BoardState {
         playerToRemainingPieces[0] = playerToRemainingPieces[1] = NUMBER_OF_STARTING_PIECES;
     }
 
+    // Return the postion state for the given position
     public int getPositionState(int position) {
         if (position < 0 || position >= NUMBER_OF_POSITIONS) {
             throw new IllegalArgumentException();
@@ -103,34 +104,42 @@ public class BoardState {
         return positionsState[position];
     }
 
+    // Return current player
     public int getCurrentPlayer() {
         return currentPlayer;
     }
 
+    // Return other player
     public int getOtherPlayer() {
         return (currentPlayer + 1) % 2;
     }
 
+    // Return the Unused pieces for the player
     public int getUnputPiecesOfCurrentPlayer() {
         return playerToUnputPieces[currentPlayer];
     }
 
+    // Decrease the pieces count for the player
     private void decreaseUnputPiecesOfCurrentPlayer() {
         playerToUnputPieces[currentPlayer]--;
     }
 
+    // Place the piece on the board
     private void putOnBoard(int position, int player) {
         positionsState[position] = player + 1;
     }
 
+    // Remove the piece from the board
     private void removeFromBoard(int position) {
         positionsState[position] = 0;
     }
 
+    // Return remianing pieces for the player
     public int getRemainingPiecesOfCurrentPlayer() {
         return playerToRemainingPieces[currentPlayer];
     }
 
+    // Check if the mill is formed for given player
     public boolean areAllPiecesFromMill(int player) {
         for (int i = 0; i < positionsState.length; i++) {
             if (positionsState[i] == player + 1 && !doesPieceCompleteMill(-1, i, player)) {
@@ -141,30 +150,38 @@ public class BoardState {
         return true;
     }
 
-    private void tooglePlayer() {
+    // Toggle the player
+    private void togglePlayer() {
         currentPlayer = getOtherPlayer();
     }
 
+    // Function to execute the move
     public void makeMove(Move move) {
+
+        // Decrease the pieces if it not moving form other place
         if (move.getFromPosition() == -1) {
             decreaseUnputPiecesOfCurrentPlayer();
         } else {
             removeFromBoard(move.getFromPosition());
         }
+
+        // Place the piece on the board
         putOnBoard(move.getToPosition(), currentPlayer);
 
         if (move.getPositionOfTakenPiece() != -1) {
             removeFromBoard(move.getPositionOfTakenPiece());
             playerToRemainingPieces[getOtherPlayer()]--;
         }
-        tooglePlayer();
+        togglePlayer();
     }
 
+    // Function to check whether player loss the game
     public boolean hasCurrentPlayerLost() {
         return getRemainingPiecesOfCurrentPlayer() < 3
                 || hasPlayerValidMoves();
     }
 
+    // Function to check for player has valid moves
     public boolean hasPlayerValidMoves() {
 
         if (getUnputPiecesOfCurrentPlayer() > 0) {
@@ -200,6 +217,7 @@ public class BoardState {
         return true;
     }
 
+    // Function to check for the given move is valid
     public boolean isMoveValid(Move move) {
         if (positionsState[move.getToPosition()] != 0) {
             return false;
@@ -222,6 +240,7 @@ public class BoardState {
         return true;
     }
 
+    // Function to check the given move form a mill
     public boolean doesPieceCompleteMill(int removeFromPosition, int position, int player) {
         int positionState = player + 1;
 

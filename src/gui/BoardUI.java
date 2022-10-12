@@ -4,10 +4,10 @@ import model.BoardState;
 import model.Move;
 
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
+import javax.swing.*;
 
 
 public class BoardUI extends JFrame {
@@ -15,9 +15,22 @@ public class BoardUI extends JFrame {
     private BoardController boardPanel;
     private JPanel controls;
     private JLabel statusLabel;
+    private JButton newGameButton;
 
     public class MoveExecutor {
+        private boolean terminate = false;
+
+        // Terminate the existing game
+        public synchronized void terminate() {
+            this.terminate = true;
+        }
+
+        // Function to moving the piece and determining if the game is over
         public synchronized void makeMove(Move move) {
+            if (terminate) {
+                return;
+            }
+
             currentGame.makeMove(move);
             boardPanel.repaint();
 
@@ -41,7 +54,15 @@ public class BoardUI extends JFrame {
     private MoveExecutor moveExecutor;
 
     private void startNewGame() {
+
+        if (moveExecutor != null) {
+            moveExecutor.terminate();
+        }
+
+        // Initializg the board initial state
         currentGame = new BoardState();
+
+        // Move executor to execute the moves
         moveExecutor = new MoveExecutor();
         boardPanel.setBoard(currentGame, moveExecutor);
         statusLabel.setText("Player 1 Move");
@@ -51,12 +72,23 @@ public class BoardUI extends JFrame {
     public BoardUI() {
         super("Nine Men's Morris");
 
+        // Initializing board controller
         boardPanel = new BoardController();
 
         add(boardPanel, BorderLayout.CENTER);
 
         controls = new JPanel();
         controls.setLayout(new FlowLayout());
+
+        // Create the new game
+        newGameButton = new JButton("New game");
+        newGameButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                startNewGame();
+            }
+        });
+        controls.add(newGameButton);
 
         statusLabel = new JLabel("");
         controls.add(statusLabel);
@@ -67,6 +99,8 @@ public class BoardUI extends JFrame {
     }
 
     public static void main(String[] args) {
+
+        // Creating the board visualization
         JFrame game = new BoardUI();
 
         game.setSize(600, 700);
