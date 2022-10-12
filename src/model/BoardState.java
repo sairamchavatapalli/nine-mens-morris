@@ -9,6 +9,8 @@ public class BoardState {
     public static final int NUMBER_OF_POSITIONS = 24;
     public static final int NUMBER_OF_STARTING_PIECES = 9;
     public static final List<List<Integer>> POSITION_TO_NEIGHBOURS;
+
+    public static final boolean IS_FLYING_ALLOWED = false;
     private static final Integer[][] positionToNeighboursArray = {
             {1, 9},
             {0, 2, 4},
@@ -50,6 +52,7 @@ public class BoardState {
     private int[] positionsState;
     private int currentPlayer;
     private int[] playerToUnputPieces;
+    private int[] playerToRemainingPieces;
 
     public BoardState() {
         positionsState = new int[24];
@@ -60,6 +63,8 @@ public class BoardState {
         currentPlayer = 0;
         playerToUnputPieces = new int[2];
         playerToUnputPieces[0] = playerToUnputPieces[1] = NUMBER_OF_STARTING_PIECES;
+        playerToRemainingPieces = new int[2];
+        playerToRemainingPieces[0] = playerToRemainingPieces[1] = NUMBER_OF_STARTING_PIECES;
     }
 
     public int getPositionState(int position) {
@@ -94,6 +99,10 @@ public class BoardState {
         positionsState[position] = 0;
     }
 
+    public int getRemainingPiecesOfCurrentPlayer() {
+        return playerToRemainingPieces[currentPlayer];
+    }
+
     private void tooglePlayer() {
         currentPlayer = getOtherPlayer();
     }
@@ -113,6 +122,11 @@ public class BoardState {
             return false;
         }
         if (move.getFromPosition() != -1) {
+            if ((getRemainingPiecesOfCurrentPlayer() > 3 || !IS_FLYING_ALLOWED)
+                    && !POSITION_TO_NEIGHBOURS.get(move.getFromPosition()).contains(move.getToPosition())) {
+                return false;
+            }
+
             if (getUnputPiecesOfCurrentPlayer() > 0) {
                 return false;
             }

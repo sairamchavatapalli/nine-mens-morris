@@ -5,8 +5,6 @@ import model.Move;
 
 import java.awt.*;
 
-
-
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
