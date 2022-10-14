@@ -39,7 +39,7 @@ public class BoardController extends JPanel {
     }
 
     // Find the cordinates for the selected position
-    Point getPositionCoords(int position) {
+    public Point getPositionCoords(int position) {
         Point result = new Point();
 
         int margin = 30;
