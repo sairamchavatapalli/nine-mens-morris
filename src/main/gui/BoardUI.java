@@ -1,7 +1,7 @@
-package gui;
+package main.gui;
 
-import model.BoardState;
-import model.Move;
+import main.model.BoardState;
+import main.model.Move;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -70,7 +70,24 @@ public class BoardUI extends JFrame {
     }
 
     public BoardUI() {
-        super("Nine Men's Morris");
+        JPanel con = new JPanel();
+        con.setLayout(null);
+
+        // Create the new game
+        JButton button = new JButton("Human to Human");
+        button.setBounds(200,200,200,40);
+        button.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                loadUI();
+                button.setVisible(false);
+            }
+        });
+        con.add(button);
+        add(con);
+    }
+
+    public void loadUI() {
 
         // Initializing board controller
         boardPanel = new BoardController();

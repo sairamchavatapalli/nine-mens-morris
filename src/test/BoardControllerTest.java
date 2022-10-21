@@ -1,11 +1,12 @@
-package gui;
+package test;
+
+import main.gui.BoardController;
 
 import java.awt.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class BoardControllerTest {
-
 
     @org.junit.jupiter.api.Test
     void testGetPositionCoords() {

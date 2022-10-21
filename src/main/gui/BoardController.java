@@ -1,7 +1,7 @@
-package gui;
+package main.gui;
 
-import model.BoardState;
-import model.Move;
+import main.model.BoardState;
+import main.model.Move;
 
 import java.awt.Color;
 import java.awt.Graphics;
@@ -39,7 +39,7 @@ public class BoardController extends JPanel {
     }
 
     // Find the cordinates for the selected position
-    Point getPositionCoords(int position) {
+    public Point getPositionCoords(int position) {
         Point result = new Point();
 
         int margin = 30;
