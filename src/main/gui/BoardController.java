@@ -18,19 +18,22 @@ public class BoardController extends JPanel {
     private int positionSelected;
     private boolean doMakeMove;
 
+    private boolean isComputer;
+
     private boolean millFormed;
 
     public BoardController() {
         addMouseListener(new Controller());
     }
 
-    public void setBoard(BoardState board, BoardUI.MoveExecutor moveExecutor) {
+    public void setBoard(BoardState board, BoardUI.MoveExecutor moveExecutor, boolean isComputer) {
         this.board = board;
         this.doMakeMove = false;
         this.move = null;
         this.moveExecutor = moveExecutor;
         this.millFormed = false;
         this.positionSelected = -1;
+        this.isComputer = isComputer;
         repaint();
     }
 
@@ -118,10 +121,14 @@ public class BoardController extends JPanel {
 
     private class Controller extends MouseAdapter {
 
+
+
         // Triggered when mouse event happened
         @Override
         public void mouseClicked(MouseEvent e) {
-
+            if (!doMakeMove || (isComputer && board.getCurrentPlayer() != 0) || board.hasCurrentPlayerLost()) {
+                return;
+            }
             int x = e.getX();
             int y = e.getY();
 
@@ -145,7 +152,9 @@ public class BoardController extends JPanel {
                                     moveExecutor.makeMove(move);
                                     move = null;
                                     millFormed = false;
-                                    doMakeMove = false;
+                                    if(isComputer) {
+                                        doMakeMove = false;
+                                    }
                                 }
                             }
                         }
@@ -178,7 +187,9 @@ public class BoardController extends JPanel {
                                 } else {
                                     // Execute the move
                                     moveExecutor.makeMove(move);
-                                    doMakeMove = false;
+                                    if(isComputer) {
+                                        doMakeMove = false;
+                                    }
                                     move = null;
                                 }
                             } else {

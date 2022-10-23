@@ -1,6 +1,7 @@
 package main.gui;
 
 import main.model.BoardState;
+import main.model.Computer;
 import main.model.Move;
 
 import java.awt.*;
@@ -9,13 +10,16 @@ import java.awt.event.ActionListener;
 
 import javax.swing.*;
 
-
 public class BoardUI extends JFrame {
     private BoardState currentGame;
     private BoardController boardPanel;
     private JPanel controls;
     private JLabel statusLabel;
     private JButton newGameButton;
+
+    private boolean isComputer;
+
+    private Computer solver;
 
     public class MoveExecutor {
         private boolean terminate = false;
@@ -38,13 +42,27 @@ public class BoardUI extends JFrame {
                 if (currentGame.hasCurrentPlayerLost()) {
                     statusLabel.setText("Player 1 won!");
                 } else {
-                    statusLabel.setText("Player 2 move");
+                    if(isComputer) {
+                        statusLabel.setText("Making move...");
+
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Move move = solver.searchForBestMove();
+                                MoveExecutor.this.makeMove(move);
+                            }
+                        }).start();
+                    }
+                    else {
+                        statusLabel.setText("Player 2 move");
+                    }
                 }
             } else {
                 if (currentGame.hasCurrentPlayerLost()) {
                     statusLabel.setText("Player 2 won!");
                 } else {
                     statusLabel.setText("Player 1 move");
+                    boardPanel.makeMove();
                 }
             }
         }
@@ -64,26 +82,49 @@ public class BoardUI extends JFrame {
 
         // Move executor to execute the moves
         moveExecutor = new MoveExecutor();
-        boardPanel.setBoard(currentGame, moveExecutor);
+        boardPanel.setBoard(currentGame, moveExecutor, isComputer);
         statusLabel.setText("Player 1 Move");
+        if(isComputer) {
+            solver = new Computer(currentGame, 15, 15);
+        }
         boardPanel.makeMove();
     }
 
     public BoardUI() {
         JPanel con = new JPanel();
         con.setLayout(null);
+//        con.setSize();
 
         // Create the new game
-        JButton button = new JButton("Human to Human");
-        button.setBounds(200,200,200,40);
-        button.addActionListener(new ActionListener() {
+        JButton humanToHuman = new JButton("Human to Human");
+        humanToHuman.setBounds(200,200,200,40);
+
+        JButton humanToComputer = new JButton("Human to Computer");
+        humanToComputer.setBounds(200,250,200,40);
+
+        humanToHuman.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 loadUI();
-                button.setVisible(false);
+                isComputer = false;
+                humanToHuman.setVisible(false);
+                humanToComputer.setVisible(false);
+                con.setVisible(false);
             }
         });
-        con.add(button);
+
+        humanToComputer.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                loadUI();
+                isComputer = true;
+                humanToComputer.setVisible(false);
+                humanToHuman.setVisible(false);
+                con.setVisible(false);
+            }
+        });
+        con.add(humanToHuman);
+        con.add(humanToComputer);
         add(con);
     }
 
