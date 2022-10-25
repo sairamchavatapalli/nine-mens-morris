@@ -121,8 +121,6 @@ public class BoardController extends JPanel {
 
     private class Controller extends MouseAdapter {
 
-
-
         // Triggered when mouse event happened
         @Override
         public void mouseClicked(MouseEvent e) {

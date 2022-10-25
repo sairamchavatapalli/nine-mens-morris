@@ -1,7 +1,6 @@
 package main.model;
 
 public final class Move {
-
     private final int toPosition;
     private final int fromPosition;
 

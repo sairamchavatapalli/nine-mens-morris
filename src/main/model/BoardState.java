@@ -489,7 +489,6 @@ public class BoardState {
         for (ValuedMove valuedMove : sortedMoves) {
             result.add(valuedMove.getMove());
         }
-
         return result;
     }
 }

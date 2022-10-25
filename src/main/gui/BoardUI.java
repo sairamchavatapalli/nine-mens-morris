@@ -42,6 +42,7 @@ public class BoardUI extends JFrame {
                 if (currentGame.hasCurrentPlayerLost()) {
                     statusLabel.setText("Player 1 won!");
                 } else {
+                    // If opponent is computer. MinMax finds and place the piece on the board
                     if(isComputer) {
                         statusLabel.setText("Making move...");
 
@@ -85,7 +86,7 @@ public class BoardUI extends JFrame {
         boardPanel.setBoard(currentGame, moveExecutor, isComputer);
         statusLabel.setText("Player 1 Move");
         if(isComputer) {
-            solver = new Computer(currentGame, 15, 15);
+            solver = new Computer(currentGame, 15, 3000);
         }
         boardPanel.makeMove();
     }
@@ -93,7 +94,6 @@ public class BoardUI extends JFrame {
     public BoardUI() {
         JPanel con = new JPanel();
         con.setLayout(null);
-//        con.setSize();
 
         // Create the new game
         JButton humanToHuman = new JButton("Human to Human");
@@ -102,11 +102,13 @@ public class BoardUI extends JFrame {
         JButton humanToComputer = new JButton("Human to Computer");
         humanToComputer.setBounds(200,250,200,40);
 
+        // Trigger and set the human to human functionality
         humanToHuman.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                loadUI();
                 isComputer = false;
+                loadUI();
+                // Hide the current panel and buttons
                 humanToHuman.setVisible(false);
                 humanToComputer.setVisible(false);
                 con.setVisible(false);
@@ -116,8 +118,9 @@ public class BoardUI extends JFrame {
         humanToComputer.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                loadUI();
                 isComputer = true;
+                loadUI();
+                // Hide the current panel and buttons
                 humanToComputer.setVisible(false);
                 humanToHuman.setVisible(false);
                 con.setVisible(false);
@@ -128,6 +131,7 @@ public class BoardUI extends JFrame {
         add(con);
     }
 
+    // Create the board visualization
     public void loadUI() {
 
         // Initializing board controller
