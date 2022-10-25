@@ -151,7 +151,7 @@ public class BoardState {
     }
 
     // Toggle the player
-    private void togglePlayer() {
+    public void togglePlayer() {
         currentPlayer = getOtherPlayer();
     }
 
@@ -172,7 +172,6 @@ public class BoardState {
             removeFromBoard(move.getPositionOfTakenPiece());
             playerToRemainingPieces[getOtherPlayer()]--;
         }
-        togglePlayer();
     }
 
     // Function to check whether player loss the game
