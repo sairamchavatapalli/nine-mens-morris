@@ -75,7 +75,6 @@ public class BoardController extends JPanel {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         super.setBackground(Color.CYAN);
-        super.setSize(600, 580);
 
         // Creates the board layout
         for (int i = 0; i < 24; i++) {

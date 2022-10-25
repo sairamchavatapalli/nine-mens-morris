@@ -41,23 +41,21 @@ public class BoardUI extends JFrame {
 
             if (currentGame.getCurrentPlayer() == 0) {
                 player1Pieces.setText("Player 1 Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
-                if (currentGame.hasCurrentPlayerLost()) {
-                    statusLabel.setText("Player 2 won!");
-                } else {
-                    statusLabel.setText("Player 2 move");
-                }
+                statusLabel.setText("Player 2 move");
             } else {
                 player2Pieces.setText("Player 2 Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
-                if (currentGame.hasCurrentPlayerLost()) {
-                    statusLabel.setText("Player 1 won!");
-                } else {
-                    statusLabel.setText("Player 1 move");
-                }
+                statusLabel.setText("Player 1 move");
             }
 
             // Toggle the player
             currentGame.togglePlayer();
+
+            // Check for the game status
+            if (currentGame.hasCurrentPlayerLost()) {
+                statusLabel.setText("Player " + currentGame.getOtherPlayer()+1 + " won!");
+            }
         }
+
 
     }
 
@@ -89,7 +87,7 @@ public class BoardUI extends JFrame {
 
         // Create the new game
         JButton button = new JButton("Human to Human");
-        button.setBounds(200,200,200,40);
+        button.setBounds(210,320,200,40);
         button.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -149,7 +147,7 @@ public class BoardUI extends JFrame {
         // Creating the board visualization
         JFrame game = new BoardUI();
 
-        game.setSize(660, 700);
+        game.setSize(600, 700);
         game.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         game.setVisible(true);
     }
