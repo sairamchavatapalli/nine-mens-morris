@@ -21,7 +21,10 @@ public class BoardUI extends JFrame {
     private JLabel statusLabel;
     private JLabel player1Pieces;
     private JLabel player2Pieces;
+    private JTextArea player1Name;
+    private JTextArea player2Name;
     private JButton newGameButton;
+    private JButton homeButton;
 
     public class MoveExecutor {
         private boolean terminate = false;
@@ -40,11 +43,11 @@ public class BoardUI extends JFrame {
             boardPanel.repaint();
 
             if (currentGame.getCurrentPlayer() == 0) {
-                player1Pieces.setText("Player 1 Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
-                statusLabel.setText("Player 2 move");
+                player1Pieces.setText(player1Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
+                statusLabel.setText(player2Name.getText()  + " move");
             } else {
-                player2Pieces.setText("Player 2 Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
-                statusLabel.setText("Player 1 move");
+                player2Pieces.setText(player2Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
+                statusLabel.setText(player1Name.getText()  + " move");
             }
 
             // Toggle the player
@@ -52,7 +55,13 @@ public class BoardUI extends JFrame {
 
             // Check for the game status
             if (currentGame.hasCurrentPlayerLost()) {
-                statusLabel.setText("Player " + currentGame.getOtherPlayer()+1 + " won!");
+                String winMessage;
+                if (currentGame.getOtherPlayer()+1 == 1){
+                    winMessage = player1Name.getText() + " won!";
+                } else {
+                    winMessage = player2Name.getText() + " won!";
+                }
+                statusLabel.setText(winMessage);
             }
         }
 
@@ -74,9 +83,9 @@ public class BoardUI extends JFrame {
         moveExecutor = new MoveExecutor();
         boardPanel.setBoard(currentGame, moveExecutor);
 
-        statusLabel.setText("Player 1 Move");
-        player1Pieces.setText("Player 1 Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
-        player2Pieces.setText("Player 2 Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
+        statusLabel.setText( player1Name.getText() + " Move");
+        player1Pieces.setText(player1Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
+        player2Pieces.setText(player2Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
 
         boardPanel.makeMove();
     }
@@ -85,9 +94,41 @@ public class BoardUI extends JFrame {
         JPanel home = new JPanel();
         home.setLayout(null);
 
+        JTextArea gameName = new JTextArea ("Nine Mens Morris Game");
+        gameName.setVisible(true);
+        gameName.setEditable(false);
+        gameName.setBackground(Color.CYAN);
+        gameName.setBounds(10, 10, 400, 20);
+        home.add(gameName);
+
+        JTextArea textarea = new JTextArea ("Game Rules:\n\n" +
+                "The board consists of a grid with twenty-four intersections or points. \n" +
+                "Each player has nine pieces, or \"men\", usually coloured black and white. \n" +
+                "Players try to form 'mills'—three of their own men lined horizontally or \n" +
+                "vertically—allowing a player to remove an opponent's man from the game. \n\n" +
+                "A player wins by reducing the opponent to two pieces (where they could no \n" +
+                "longer form mills and thus be unable to win), or by leaving them without a \n" +
+                "legal move.\n" +
+                "\n" +
+                "The game proceeds in three phases:\n" +
+                "\n" +
+                "1. Placing men on vacant points\n" +
+                "2. Moving men to adjacent points\n" +
+                "3. Moving men to any vacant point when the player has been reduced to \nthree men");
+        textarea.setVisible(true);
+        textarea.setEditable(false);
+        textarea.setBackground(Color.GRAY);
+        textarea.setBounds(10, 50, 500, 400);
+        home.add(textarea);
+
+        JLabel playGameLabel = new JLabel("Play game");
+        playGameLabel.setVisible(true);
+        playGameLabel.setFont(new Font("Serif", Font.BOLD, 18));
+        playGameLabel.setBounds(10, 470, 120, 60);
+        home.add(playGameLabel);
         // Create the new game
         JButton button = new JButton("Human to Human");
-        button.setBounds(210,320,200,40);
+        button.setBounds(110,480,200,40);
         button.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -96,6 +137,24 @@ public class BoardUI extends JFrame {
                 home.setVisible(false);
             }
         });
+        player1Name = new JTextArea("Player1");
+        player1Name.setVisible(true);
+        player1Name.setBounds(340, 485, 90, 25);
+        player1Name.setFont(new Font("Serif", Font.BOLD, 14));
+        home.add(player1Name);
+
+        JLabel vsLabel = new JLabel("VS");
+        vsLabel.setVisible(true);
+        vsLabel.setFont(new Font("Serif", Font.BOLD, 16));
+        vsLabel.setBounds(445, 485, 20, 25);
+        home.add(vsLabel);
+
+        player2Name = new JTextArea("Player2");
+        player2Name.setVisible(true);
+        player2Name.setBounds(480, 485, 90, 25);
+        player2Name.setFont(new Font("Serif", Font.BOLD, 14));
+        home.add(player2Name);
+
         home.add(button);
         add(home);
     }
@@ -117,9 +176,23 @@ public class BoardUI extends JFrame {
             }
         });
 
+        // Create the home button
+        homeButton = new JButton("Home");
+        homeButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                for(Window window: JFrame.getWindows()){
+                    window.dispose();
+                }
+                home();
+            }
+        });
+
         // Player moving status
         statusLabel = new JLabel("");
 
+        homeButton.setBounds(10, 600, 20, 20);
+        gameControls.add(homeButton);
         gameControls.add(newGameButton);
         gameControls.add(statusLabel);
 
@@ -128,8 +201,8 @@ public class BoardUI extends JFrame {
         playerPieceStatus = new JPanel();
         playerPieceStatus.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 10));
 
-        player1Pieces = new JLabel("Player 1 Pieces - (9)");
-        player2Pieces = new JLabel("Player 2 Pieces - (9)");
+        player1Pieces = new JLabel(player1Name.getText() + " Pieces - (9)");
+        player2Pieces = new JLabel(player2Name.getText() + " Pieces - (9)");
 
         playerPieceStatus.add(player1Pieces);
         playerPieceStatus.add(player2Pieces);
@@ -143,8 +216,12 @@ public class BoardUI extends JFrame {
     }
 
     public static void main(String[] args) {
+        home();
+    }
 
+    private static void home(){
         // Creating the board visualization
+
         JFrame game = new BoardUI();
 
         game.setSize(600, 700);
