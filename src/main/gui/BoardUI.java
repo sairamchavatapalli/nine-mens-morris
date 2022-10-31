@@ -139,13 +139,19 @@ public class BoardUI extends JFrame {
         });
         player1Name = new JTextArea("Player1");
         player1Name.setVisible(true);
-        player1Name.setBounds(350, 485, 90, 25);
+        player1Name.setBounds(340, 485, 90, 25);
         player1Name.setFont(new Font("Serif", Font.BOLD, 14));
         home.add(player1Name);
 
+        JLabel vsLabel = new JLabel("VS");
+        vsLabel.setVisible(true);
+        vsLabel.setFont(new Font("Serif", Font.BOLD, 16));
+        vsLabel.setBounds(445, 485, 20, 25);
+        home.add(vsLabel);
+
         player2Name = new JTextArea("Player2");
         player2Name.setVisible(true);
-        player2Name.setBounds(450, 485, 90, 25);
+        player2Name.setBounds(480, 485, 90, 25);
         player2Name.setFont(new Font("Serif", Font.BOLD, 14));
         home.add(player2Name);
 
