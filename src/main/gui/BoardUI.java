@@ -181,6 +181,9 @@ public class BoardUI extends JFrame {
         homeButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                for(Window window: JFrame.getWindows()){
+                    window.dispose();
+                }
                 home();
             }
         });
@@ -218,6 +221,7 @@ public class BoardUI extends JFrame {
 
     private static void home(){
         // Creating the board visualization
+
         JFrame game = new BoardUI();
 
         game.setSize(600, 700);
