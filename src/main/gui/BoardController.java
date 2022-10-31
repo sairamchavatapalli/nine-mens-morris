@@ -84,6 +84,7 @@ public class BoardController extends JPanel {
                 g.drawLine(start.x, start.y, end.x, end.y);
             }
         }
+        labelAxis(g);
 
         // Place the ovals on the 24 positions
         for (int i = 0; i < 24; i++) {
@@ -114,6 +115,26 @@ public class BoardController extends JPanel {
                 g.drawOval(coords.x - 20, coords.y - 20, 40, 40);
             }
         }
+    }
+
+    private void labelAxis(Graphics g){
+        int xPosition = getPositionCoords(0).x - 25;
+        g.drawString("7", xPosition, getPositionCoords(0).y);
+        g.drawString("6", xPosition, getPositionCoords(3).y);
+        g.drawString("5", xPosition, getPositionCoords(6).y);
+        g.drawString("4", xPosition, getPositionCoords(9).y);
+        g.drawString("3", xPosition, getPositionCoords(15).y);
+        g.drawString("2", xPosition, getPositionCoords(18).y);
+        g.drawString("1", xPosition, getPositionCoords(21).y);
+
+        int yPosition = getPositionCoords(21).y + 25;
+        g.drawString("a", getPositionCoords(0).x, yPosition);
+        g.drawString("b", getPositionCoords(3).x, yPosition);
+        g.drawString("c", getPositionCoords(6).x, yPosition);
+        g.drawString("d", getPositionCoords(7).x, yPosition);
+        g.drawString("e", getPositionCoords(8).x, yPosition);
+        g.drawString("f", getPositionCoords(13).x, yPosition);
+        g.drawString("g", getPositionCoords(14).x, yPosition);
     }
 
 
