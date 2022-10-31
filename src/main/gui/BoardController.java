@@ -137,6 +137,75 @@ public class BoardController extends JPanel {
         g.drawString("g", getPositionCoords(14).x, yPosition);
     }
 
+    public void evaluteMove(int i){
+        // IF mill is formed remove the opponent piece
+        if (millFormed) {
+            if (board.getPositionState(i) == board.getOtherPlayer() + 1) {
+                boolean areAllOtherPlayerPiecesFromMill = board.areAllPiecesFromMill(board.getOtherPlayer());
+
+                // Remove the opponent piece if the piece is not from the mill
+                if (areAllOtherPlayerPiecesFromMill || !board.doesPieceCompleteMill(-1, i, board.getOtherPlayer())) {
+                    move = new Move(move.getFromPosition(), move.getToPosition(), i);
+                    if (board.isMoveValid(move)) {
+                        moveExecutor.makeMove(move);
+                        move = null;
+                        millFormed = false;
+                        doMakeMove = false;
+                    }
+                }
+            }
+        } else {
+            // Initializg the move if selected position is empty
+            if (board.getPositionState(i) == 0) {
+                if (positionSelected == -1) {
+                    move = new Move(i);
+                } else {
+                    move = new Move(positionSelected, i);
+                }
+                // Moving the piece from one place to other empty place
+            } else if (board.getPositionState(i) == board.getCurrentPlayer() + 1) {
+                if (positionSelected == -1) {
+                    positionSelected = i;
+                } else if (positionSelected == i) {
+                    positionSelected = -1;
+                } else {
+                    positionSelected = i;
+                }
+            }
+
+            if (move != null) {
+                // Check whether move is valid or not
+                if (board.isMoveValid(move)) {
+                    positionSelected = -1;
+                    // Checking for if the piece complete the mill
+                    if (board.doesPieceCompleteMill(move.getFromPosition(), move.getToPosition(), board.getCurrentPlayer())) {
+                        millFormed = true;
+                    } else {
+                        // Execute the move
+                        moveExecutor.makeMove(move);
+                        doMakeMove = false;
+                        move = null;
+                    }
+                } else {
+                    move = null;
+                }
+            }
+        }
+        repaint();
+
+    }
+
+    public boolean isvalidPositon(int i, int x, int y){
+        // Get the cordinates for the selected postion
+        Point coords = getPositionCoords(i);
+
+        if (coords.x - 20 <= x && x <= coords.x + 20
+                && coords.y - 20 <= y && y <= coords.y + 20) {
+            return  true;
+        }
+        return false;
+    }
+
 
     private class Controller extends MouseAdapter {
 
@@ -148,67 +217,8 @@ public class BoardController extends JPanel {
             int y = e.getY();
 
             for (int i = 0; i < 24; i++) {
-
-                // Get the cordinates for the selected postion
-                Point coords = getPositionCoords(i);
-
-                if (coords.x - 20 <= x && x <= coords.x + 20
-                        && coords.y - 20 <= y && y <= coords.y + 20) {
-
-                    // IF mill is formed remove the opponent piece
-                    if (millFormed) {
-                        if (board.getPositionState(i) == board.getOtherPlayer() + 1) {
-                            boolean areAllOtherPlayerPiecesFromMill = board.areAllPiecesFromMill(board.getOtherPlayer());
-
-                            // Remove the opponent piece if the piece is not from the mill
-                            if (areAllOtherPlayerPiecesFromMill || !board.doesPieceCompleteMill(-1, i, board.getOtherPlayer())) {
-                                move = new Move(move.getFromPosition(), move.getToPosition(), i);
-                                if (board.isMoveValid(move)) {
-                                    moveExecutor.makeMove(move);
-                                    move = null;
-                                    millFormed = false;
-                                    doMakeMove = false;
-                                }
-                            }
-                        }
-                    } else {
-                        // Initializg the move if selected position is empty
-                        if (board.getPositionState(i) == 0) {
-                            if (positionSelected == -1) {
-                                move = new Move(i);
-                            } else {
-                                move = new Move(positionSelected, i);
-                            }
-                            // Moving the piece from one place to other empty place
-                        } else if (board.getPositionState(i) == board.getCurrentPlayer() + 1) {
-                            if (positionSelected == -1) {
-                                positionSelected = i;
-                            } else if (positionSelected == i) {
-                                positionSelected = -1;
-                            } else {
-                                positionSelected = i;
-                            }
-                        }
-
-                        if (move != null) {
-                            // Check whether move is valid or not
-                            if (board.isMoveValid(move)) {
-                                positionSelected = -1;
-                                // Checking for if the piece complete the mill
-                                if (board.doesPieceCompleteMill(move.getFromPosition(), move.getToPosition(), board.getCurrentPlayer())) {
-                                    millFormed = true;
-                                } else {
-                                    // Execute the move
-                                    moveExecutor.makeMove(move);
-                                    doMakeMove = false;
-                                    move = null;
-                                }
-                            } else {
-                                move = null;
-                            }
-                        }
-                    }
-                    repaint();
+                if(isvalidPositon(i,x,y)){
+                    evaluteMove(i);
                     break;
                 }
             }
