@@ -82,6 +82,10 @@ public class BoardState {
     private int[] playerToUnputPieces;
     private int[] playerToRemainingPieces;
 
+    public int[] getPositionsStateArray() {
+        return positionsState;
+    }
+
     public BoardState() {
         positionsState = new int[24];
         for (int i = 0; i < positionsState.length; i++) {
@@ -262,4 +266,3 @@ public class BoardState {
         return false;
     }
 }
-
