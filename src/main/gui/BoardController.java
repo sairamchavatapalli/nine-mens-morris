@@ -96,6 +96,10 @@ public class BoardController extends JPanel {
         int[] tempPosState = Arrays.copyOf(board.getPositionsStateArray(), board.getPositionsStateArray().length);
         if(millFormed){
             tempPosState[move.getToPosition()] = board.getCurrentPlayer() + 1;
+            if(move.getFromPosition() >= 0){
+                tempPosState[move.getFromPosition()] = board.getCurrentPlayer() - 1;
+            }
+
         }
         for (List<Integer> millsOrder: BoardState.POSSIBLE_MILLS){
             if ((tempPosState[millsOrder.get(0)] != 0)
@@ -173,16 +177,17 @@ public class BoardController extends JPanel {
 
                 //If mill is already formed then remove the opponent piece from clicked position
                 if(millFormed){
-                    move = getMoveWhenMillFormed(clickedOnPosition);
-                    //move will be null if
-                    // 1. clicked position does not have opponent position
+                    //isValidOpponentPieceRemoved - true when
+                    // clicked position is of opponent position
+                    // and
+                    // (clicked position is not part of mill when opponent has non mill position available
                     // or
-                    // 2. clicked position is part of mill when opponent has non mill position available
-                    // or
-                    // If it is not valid move
-                    if (move != null) {
+                    // clicked position is part of mill when opponent has only mill position available)
+
+                    // In all other cases return false
+                    if (isValidOpponentPieceRemoved(clickedOnPosition)) {
                         //Execute move of removing opponent
-                        moveExecutor.makeMove(move);
+                        moveExecutor.makeMove(new Move(move.getFromPosition(), move.getToPosition(), clickedOnPosition));
                         move = null;
                         millFormed = false;
                         doMakeMove = false;
@@ -231,13 +236,15 @@ public class BoardController extends JPanel {
         return board.doesPieceCompleteMill(move.getFromPosition(), move.getToPosition(), board.getCurrentPlayer());
     }
 
-    public Move getMoveWhenMillFormed(int positionClicked){
-        //This method will return null if
-        // 1. clicked position does not have opponent position
+    public boolean isValidOpponentPieceRemoved(int positionClicked){
+        //isValidOpponentPieceRemoved - true when
+        // clicked position is of opponent position
+        // and
+        // (clicked position is not part of mill when opponent has non mill position available
         // or
-        // 2. clicked position is part of mill when opponent has non mill position available
-        // or
-        // 3. If it is not valid move
+        // clicked position is part of mill when opponent has only mill position available)
+
+        // In all other cases return false
 
         //Checking if position selected is occupied by opponent or not
         if (board.getPositionState(positionClicked) == board.getOtherPlayer() + 1) {
@@ -246,13 +253,12 @@ public class BoardController extends JPanel {
 
             // Remove the opponent piece if the piece is not from the mill
             if (areAllOtherPlayerPiecesFromMill || !board.doesPieceCompleteMill(-1, positionClicked, board.getOtherPlayer())) {
-                Move move1 = new Move(move.getFromPosition(), move.getToPosition(), positionClicked);
-                if(board.isMoveValid(move1)){
-                    return move1;
+                if(board.isMoveValid(new Move(move.getFromPosition(), move.getToPosition(), positionClicked))){
+                    return true;
                 }
             }
         }
-        return null;
+        return false;
     }
 
     public Move getMoveIfClickedOnEmptyPosition(int positionClicked){
