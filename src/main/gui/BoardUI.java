@@ -26,6 +26,14 @@ public class BoardUI extends JFrame {
     private JButton newGameButton;
     private JButton homeButton;
 
+    public BoardState getCurrentGame() {
+        return currentGame;
+    }
+
+    public BoardController getBoardPanel() {
+        return boardPanel;
+    }
+
     public class MoveExecutor {
         private boolean terminate = false;
 
@@ -70,7 +78,7 @@ public class BoardUI extends JFrame {
 
     private MoveExecutor moveExecutor;
 
-    private void startNewGame() {
+    public void startNewGame() {
 
         if (moveExecutor != null) {
             moveExecutor.terminate();
