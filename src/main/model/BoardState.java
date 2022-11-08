@@ -81,6 +81,15 @@ public class BoardState {
     private int currentPlayer;
     private int[] playerToUnputPieces;
     private int[] playerToRemainingPieces;
+    private boolean millFormedByLastMove;
+
+    public boolean isMillFormedByLastMove() {
+        return millFormedByLastMove;
+    }
+
+    public void setMillFormedByLastMove(boolean millFormedByLastMove) {
+        this.millFormedByLastMove = millFormedByLastMove;
+    }
 
     public int[] getPositionsStateArray() {
         return positionsState;
