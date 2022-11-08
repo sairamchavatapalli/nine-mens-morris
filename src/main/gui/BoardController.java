@@ -20,8 +20,6 @@ public class BoardController extends JPanel {
     private int positionSelected;
     private boolean doMakeMove;
 
-    private boolean millFormed;
-
     public BoardController() {
         addMouseListener(new Controller());
     }
@@ -31,7 +29,7 @@ public class BoardController extends JPanel {
         this.doMakeMove = false;
         this.move = null;
         this.moveExecutor = moveExecutor;
-        this.millFormed = false;
+        board.setMillFormedByLastMove(false);
         this.positionSelected = -1;
         repaint();
     }
@@ -94,7 +92,7 @@ public class BoardController extends JPanel {
         }
 
         int[] tempPosState = Arrays.copyOf(board.getPositionsStateArray(), board.getPositionsStateArray().length);
-        if(millFormed){
+        if(board.isMillFormedByLastMove()){
             tempPosState[move.getToPosition()] = board.getCurrentPlayer() + 1;
             if(move.getFromPosition() >= 0){
                 tempPosState[move.getFromPosition()] = board.getCurrentPlayer() - 1;
@@ -174,62 +172,72 @@ public class BoardController extends JPanel {
             // then clickedOnPosition will have that actual position number instead of -1.
 
             if(clickedOnPosition >= 0){
-
-                //If mill is already formed then remove the opponent piece from clicked position
-                if(millFormed){
-                    //isValidOpponentPieceRemoved - true when
-                    // clicked position is of opponent position
-                    // and
-                    // (clicked position is not part of mill when opponent has non mill position available
-                    // or
-                    // clicked position is part of mill when opponent has only mill position available)
-
-                    // In all other cases return false
-                    if (isValidOpponentPieceRemoved(clickedOnPosition)) {
-                        //Execute move of removing opponent
-                        moveExecutor.makeMove(new Move(move.getFromPosition(), move.getToPosition(), clickedOnPosition));
-                        move = null;
-                        millFormed = false;
-                        doMakeMove = false;
-                    }
-                } else if(clickedOnExistingPositionForSamePlayer(clickedOnPosition)) {
-                    //If clicked on existing position for same player then select or unselect that position
-
-                    //If position is already selected and clicked on same position then unselect that position
-                    // else select that position for move or fly
-                    positionSelected = selectPosition(positionSelected, clickedOnPosition);
-                } else {
-
-                    //If mill is not formed and position clicked is empty then
-                    // either we put a piece to empty position
-                    // or
-                    // if move is valid then move selected position to clicked position (adjacent or flying move)
-
-                    move = getMoveIfClickedOnEmptyPosition(clickedOnPosition);
-                    //If move is null then either it was not empty
-                    // or can not move to clicked position (adjacent or flying move)
-
-                    if(move != null){
-                        //If move is valid then reset position selected
-                        positionSelected = -1;
-                        // Checking if the piece complete the mill
-                        if (isMillFormedByThisMove()) {
-                            //If mill is formed then we wait to remove opponent piece then only we complete move.
-                            //For now, we just set millFormed flag to true and wait for
-                            // player to remove opponent piece
-                            millFormed = true;
-                        } else {
-                            // If mill is not formed by current move then complete this move
-                            moveExecutor.makeMove(move);
-                            doMakeMove = false;
-                            move = null;
-                        }
-                    }
-                }
+                performAction(clickedOnPosition);
                 repaint();
             }
         }
 
+    }
+
+    public void performAction(int clickedOnPosition){
+//        System.out.println("boardUI.getBoardPanel().performAction(" + clickedOnPosition + ");");
+        //If mill is already formed then remove the opponent piece from clicked position
+        if(board.isMillFormedByLastMove()){
+            removeOpponentPiece(clickedOnPosition);
+        } else if(clickedOnExistingPositionForSamePlayer(clickedOnPosition)) {
+            //If clicked on existing position for same player then select or unselect that position
+
+            //If position is already selected and clicked on same position then unselect that position
+            // else select that position for move or fly
+            positionSelected = selectPosition(positionSelected, clickedOnPosition);
+        } else {
+            placeOrMovePieces(clickedOnPosition);
+        }
+    }
+
+    public void removeOpponentPiece(int clickedOnPosition){
+        //isValidOpponentPieceRemoved - true when
+        // clicked position is of opponent position
+        // and
+        // (clicked position is not part of mill when opponent has non mill position available
+        // or
+        // clicked position is part of mill when opponent has only mill position available)
+
+        // In all other cases return false
+        if (isValidOpponentPieceRemoved(clickedOnPosition)) {
+            //Execute move of removing opponent
+            moveExecutor.makeMove(new Move(move.getFromPosition(), move.getToPosition(), clickedOnPosition));
+            move = null;
+            board.setMillFormedByLastMove(false);
+            doMakeMove = false;
+        }
+    }
+    public void placeOrMovePieces(int clickedOnPosition){
+        //If mill is not formed and position clicked is empty then
+        // either we put a piece to empty position
+        // or
+        // if move is valid then move selected position to clicked position (adjacent or flying move)
+
+        move = getMoveIfClickedOnEmptyPosition(clickedOnPosition);
+        //If move is null then either it was not empty
+        // or can not move to clicked position (adjacent or flying move)
+
+        if(move != null){
+            //If move is valid then reset position selected
+            positionSelected = -1;
+            // Checking if the piece complete the mill
+            if (isMillFormedByThisMove()) {
+                //If mill is formed then we wait to remove opponent piece then only we complete move.
+                //For now, we just set millFormed flag to true and wait for
+                // player to remove opponent piece
+                board.setMillFormedByLastMove(true);
+            } else {
+                // If mill is not formed by current move then complete this move
+                moveExecutor.makeMove(move);
+                doMakeMove = false;
+                move = null;
+            }
+        }
     }
 
     public boolean isMillFormedByThisMove(){
