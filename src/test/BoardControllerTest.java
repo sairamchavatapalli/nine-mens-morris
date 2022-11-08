@@ -1,29 +1,280 @@
 package test;
 
 import main.gui.BoardController;
-
-import java.awt.*;
+import main.gui.BoardUI;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class BoardControllerTest {
 
-    @org.junit.jupiter.api.Test
-    void testGetPositionCoords() {
-        BoardController boardController = new BoardController();
-        int [] xArray = {30, 0, -30, 20, 0, -20, 10, 0, -10, 30, 20, 10, -10, -20, -30, 10, 0, -10, 20, 0, -20, 30, 0, -30};
-        int [] yArray = {30, 30, 30, 20, 20, 20, 10, 10, 10, 0, 0, 0, 0, 0, 0, -10, -10, -10, -20, -20, -20, -30, -30, -30};
-
-        for (int i=0; i< 24; i++){
-            Point point = boardController.getPositionCoords(i);
-
-            //Check if object is not null
-            assertNotNull(point);
-
-            //Check if all response for positions are correct per co-ordinates
-            assertEquals( xArray[i], (int) point.getX());
-            assertEquals( yArray[i], (int) point.getY());
+    @Test
+    void testValidPlacing(){
+        //Placing player 1 piece on 0 and player 2 piece on 1
+        // player 1 piece on 2, player 2 piece on 3
+        // and continue to do same
+        BoardUI boardUI = getBoardAfterAllUnputPieces();
+        int j = 1;
+        for(int i=0; i< 18; i = i + 2){
+            assertEquals(1, boardUI.getCurrentGame().getPositionsStateArray()[i]);
+            assertEquals(2, boardUI.getCurrentGame().getPositionsStateArray()[j]);
+            j += 2;
         }
+    }
+
+
+    @Test
+    void testClickOnCellLocation(){
+        BoardUI boardUI = getNewGameBoard();
+        assertEquals(-1, boardUI.getBoardPanel().findClickedOnPosition(60, 60));
+    }
+
+    @Test
+    void testValidFlyingAPiece(){
+        BoardUI boardUI = reduceBoardToLast3Piece();
+        //Fly a piece from 21 to 1
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(1);
+
+        assertEquals(2, boardUI.getCurrentGame().getPositionsStateArray()[1]);
+        assertEquals(0, boardUI.getCurrentGame().getPositionsStateArray()[21]);
+    }
+
+    @Test
+    void testInvalidFlyingAPieceToOccupied(){
+        BoardUI boardUI = reduceBoardToLast3Piece();
+        //Making sure 17 and 21 has occupied player 2 position first
+        assertEquals(2, boardUI.getCurrentGame().getPositionsStateArray()[17]);
+        assertEquals(2, boardUI.getCurrentGame().getPositionsStateArray()[21]);
+        //try to fly a piece from 21 to 17th position
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(17);
+        //position state of 21 should not change and player 2 should have turn
+        assertEquals(2, boardUI.getCurrentGame().getPositionsStateArray()[21]);
+        assertEquals(1, boardUI.getCurrentGame().getCurrentPlayer());
+    }
+
+    @Test
+    void testInvalidPlacingOnOccupiedCell(){
+        BoardUI boardUI = getNewGameBoard();
+        boardUI.getBoardPanel().performAction(16);
+        boardUI.getBoardPanel().performAction(16);
+        assertEquals(1, boardUI.getCurrentGame().getPositionsStateArray()[16]);
+    }
+
+    @Test
+    void testValidMoving(){
+        BoardUI boardUI = getBoardAfterAllUnputPieces();
+        //Moving player 1 piece from 16th to 19th position
+        boardUI.getBoardPanel().performAction(16);
+        boardUI.getBoardPanel().performAction(19);
+
+        assertEquals(1, boardUI.getCurrentGame().getPositionsStateArray()[19]);
+    }
+
+    @Test
+    void testInvalidMovingOnOccupiedCell(){
+        BoardUI boardUI = getBoardAfterAllUnputPieces();
+        //Placing player 1 piece from 16th to 17th occupied position
+        boardUI.getBoardPanel().performAction(16);
+        int posStateBefore = boardUI.getCurrentGame().getPositionsStateArray()[17];
+        boardUI.getBoardPanel().performAction(17);
+        int posStateAfter = boardUI.getCurrentGame().getPositionsStateArray()[17];
+
+        assertEquals(posStateBefore, posStateAfter);
+
+        boardUI.getBoardPanel().performAction(23);
+        posStateAfter = boardUI.getCurrentGame().getPositionsStateArray()[23];
+        assertEquals(posStateBefore, posStateAfter);
+    }
+
+    @Test
+    void testInvalidMovingOnNonAdjacentCell(){
+        BoardUI boardUI = getBoardAfterAllUnputPieces();
+        //Placing player 1 piece from 16th to 17th occupied position
+        boardUI.getBoardPanel().performAction(16);
+        int posStateBefore = boardUI.getCurrentGame().getPositionsStateArray()[23];
+        boardUI.getBoardPanel().performAction(23);
+        int posStateAfter = boardUI.getCurrentGame().getPositionsStateArray()[23];
+        assertEquals(posStateBefore, posStateAfter);
 
     }
+
+    @Test
+    void testValidMillRemovingOpponentPiece() {
+        BoardUI boardUI = getNewGameBoard();
+        boardUI.getBoardPanel().performAction(0);
+        boardUI.getBoardPanel().performAction(2);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(23);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(3);
+        boardUI.getBoardPanel().performAction(5);
+        boardUI.getBoardPanel().performAction(18);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(20);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(11);
+        boardUI.getBoardPanel().performAction(13);
+        assertEquals(0, boardUI.getCurrentGame().getPositionState(13));
+        assertEquals(1, boardUI.getCurrentGame().getCurrentPlayer());
+    }
+
+    @Test
+    void testValidNonMillRemovingOpponentPiece() {
+        BoardUI boardUI = getNewGameBoard();
+        boardUI.getBoardPanel().performAction(0);
+        boardUI.getBoardPanel().performAction(2);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(2);
+        assertEquals(0, boardUI.getCurrentGame().getPositionState(2));
+        assertEquals(1, boardUI.getCurrentGame().getCurrentPlayer());
+    }
+
+    @Test
+    void testInvalidRemoveMillPiece(){
+        BoardUI boardUI = getNewGameBoard();
+        boardUI.getBoardPanel().performAction(0);
+        boardUI.getBoardPanel().performAction(2);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(23);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(3);
+        boardUI.getBoardPanel().performAction(5);
+        boardUI.getBoardPanel().performAction(18);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(20);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(11);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(5);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(5);
+        boardUI.getBoardPanel().performAction(5);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(20);
+        boardUI.getBoardPanel().performAction(19);
+        boardUI.getBoardPanel().performAction(19);
+        boardUI.getBoardPanel().performAction(19);
+        boardUI.getBoardPanel().performAction(20);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(11);
+        boardUI.getBoardPanel().performAction(3);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(20);
+        boardUI.getBoardPanel().performAction(19);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(3);
+        boardUI.getBoardPanel().performAction(2);
+        assertEquals(2, boardUI.getCurrentGame().getPositionState(2));
+        assertEquals(0, boardUI.getCurrentGame().getCurrentPlayer());
+    }
+
+    BoardUI getBoardAfterAllUnputPieces(){
+        BoardUI boardUI = getNewGameBoard();
+        int j = 9;
+        for(int i =0; i<18; i = i + 2){
+            boardUI.getBoardPanel().performAction(i);
+            assertEquals(j, boardUI.getCurrentGame().getUnputPiecesOfCurrentPlayer());
+            boardUI.getBoardPanel().performAction(i+1);
+            j--;
+        }
+        return boardUI;
+    }
+
+    BoardUI getNewGameBoard(){
+        BoardUI boardUI = new BoardUI();
+        boardUI.loadUI();
+        boardUI.startNewGame();
+        return boardUI;
+    }
+
+    BoardUI reduceBoardToLast3Piece(){
+        BoardUI boardUI = getBoardAfterAllUnputPieces();
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(23);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(20);
+        boardUI.getBoardPanel().performAction(12);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(1);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(3);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(5);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(7);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(11);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(15);
+        return boardUI;
+    }
+
 }
