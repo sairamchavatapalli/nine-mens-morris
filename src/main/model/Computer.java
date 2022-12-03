@@ -68,6 +68,13 @@ public class Computer {
             return couldHaveBeenCutDeeper;
         }
     }
+    public void setMaxDepth(int maxDepth) {
+        this.maxDepth = maxDepth;
+    }
+
+    public void setMaxTime(int maxTime) {
+        this.maxTime = maxTime;
+    }
 
 
     private int getNumberOfAdjacentMoves(int player) {
@@ -96,6 +103,7 @@ public class Computer {
                     continue millCordsLoop;
                 }
             }
+
             result++;
         }
 
@@ -203,6 +211,7 @@ public class Computer {
                     currentBestMove = prevBestMove;
                     currentBestMoveValue = prevBestMoveValue;
                 }
+
                 break;
             }
 

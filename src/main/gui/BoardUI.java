@@ -1,7 +1,7 @@
 package main.gui;
 
-import main.model.BoardState;
 import main.model.Computer;
+import main.model.BoardState;
 import main.model.Move;
 
 import java.awt.*;
@@ -9,17 +9,35 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
 
 public class BoardUI extends JFrame {
     private BoardState currentGame;
     private BoardController boardPanel;
-    private JPanel controls;
-    private JLabel statusLabel;
-    private JButton newGameButton;
 
+    private JPanel gameControls;
+
+    private JPanel playerPieceStatus;
+    private JLabel statusLabel;
+    private JLabel player1Pieces;
+    private JLabel player2Pieces;
+    private JTextArea player1Name;
+    private JTextArea player2Name;
+    private JButton newGameButton;
+    private JButton homeButton;
+    
     private boolean isComputer;
 
     private Computer solver;
+
+    public BoardState getCurrentGame() {
+        return currentGame;
+    }
+
+    public BoardController getBoardPanel() {
+        return boardPanel;
+    }
 
     public class MoveExecutor {
         private boolean terminate = false;
@@ -34,113 +52,169 @@ public class BoardUI extends JFrame {
             if (terminate) {
                 return;
             }
-
             currentGame.makeMove(move);
             boardPanel.repaint();
 
-            if (currentGame.getCurrentPlayer() == 1) {
-                if (currentGame.hasCurrentPlayerLost()) {
-                    statusLabel.setText("Player 1 won!");
-                } else {
-                    // If opponent is computer. MinMax finds and place the piece on the board
-                    if(isComputer) {
-                        statusLabel.setText("Making move...");
+            if (currentGame.getCurrentPlayer() == 0) {
+                player1Pieces.setText(player1Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
+                
+                // IF the opponent is computer 
+                if(isComputer) {
+                    statusLabel.setText(player2Name.getText()  + "Making move...");
 
-                        new Thread(new Runnable() {
-                            @Override
-                            public void run() {
-                                Move move = solver.searchForBestMove();
-                                MoveExecutor.this.makeMove(move);
-                            }
-                        }).start();
-                    }
-                    else {
-                        statusLabel.setText("Player 2 move");
-                    }
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Move move = solver.searchForBestMove();
+                            MoveExecutor.this.makeMove(move);
+
+                        }
+                    }).start();
+                }
+                else {
+                    statusLabel.setText(player2Name.getText()  + " move");
                 }
             } else {
-                if (currentGame.hasCurrentPlayerLost()) {
-                    statusLabel.setText("Player 2 won!");
+                player2Pieces.setText(player2Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
+                 
+                statusLabel.setText(player1Name.getText()  + " move");
+            }
+
+            // Toggle the player
+            currentGame.togglePlayer();
+            boardPanel.makeMove();
+
+            // Check for the game status
+            if (currentGame.hasCurrentPlayerLost()) {
+                String winMessage;
+                if (currentGame.getOtherPlayer()+1 == 1){
+                    winMessage = player1Name.getText() + " won!";
                 } else {
-                    statusLabel.setText("Player 1 move");
-                    boardPanel.makeMove();
+                    winMessage = player2Name.getText() + " won!";
                 }
+                statusLabel.setText(winMessage);
             }
         }
+
 
     }
 
     private MoveExecutor moveExecutor;
 
-    private void startNewGame() {
+    public void startNewGame() {
 
         if (moveExecutor != null) {
             moveExecutor.terminate();
         }
 
-        // Initializg the board initial state
+        // Initializing the board initial state
         currentGame = new BoardState();
 
         // Move executor to execute the moves
         moveExecutor = new MoveExecutor();
         boardPanel.setBoard(currentGame, moveExecutor, isComputer);
-        statusLabel.setText("Player 1 Move");
+
+        statusLabel.setText( player1Name.getText() + " Move");
+        player1Pieces.setText(player1Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
+        player2Pieces.setText(player2Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
+
         if(isComputer) {
-            solver = new Computer(currentGame, 15, 3000);
+            solver = new Computer(currentGame, 15, 60000);
         }
         boardPanel.makeMove();
     }
 
     public BoardUI() {
-        JPanel con = new JPanel();
-        con.setLayout(null);
+        JPanel home = new JPanel();
+        home.setLayout(null);
 
-        // Create the new game
-        JButton humanToHuman = new JButton("Human to Human");
-        humanToHuman.setBounds(200,200,200,40);
+        JTextArea gameName = new JTextArea ("Nine Mens Morris Game");
+        gameName.setVisible(true);
+        gameName.setEditable(false);
+        gameName.setBackground(Color.CYAN);
+        gameName.setBounds(10, 10, 400, 20);
+        home.add(gameName);
 
-        JButton humanToComputer = new JButton("Human to Computer");
-        humanToComputer.setBounds(200,250,200,40);
+        JTextArea textarea = new JTextArea ("Game Rules:\n\n" +
+                "The board consists of a grid with twenty-four intersections or points. \n" +
+                "Each player has nine pieces, or \"men\", usually coloured black and white. \n" +
+                "Players try to form 'mills'—three of their own men lined horizontally or \n" +
+                "vertically—allowing a player to remove an opponent's man from the game. \n\n" +
+                "A player wins by reducing the opponent to two pieces (where they could no \n" +
+                "longer form mills and thus be unable to win), or by leaving them without a \n" +
+                "legal move.\n" +
+                "\n" +
+                "The game proceeds in three phases:\n" +
+                "\n" +
+                "1. Placing men on vacant points\n" +
+                "2. Moving men to adjacent points\n" +
+                "3. Moving men to any vacant point when the player has been reduced to \nthree men");
+        textarea.setVisible(true);
+        textarea.setEditable(false);
+        textarea.setBackground(Color.GRAY);
+        textarea.setBounds(10, 50, 500, 400);
+        home.add(textarea);
 
-        // Trigger and set the human to human functionality
-        humanToHuman.addActionListener(new ActionListener() {
+        JLabel playGameLabel = new JLabel("Play game");
+        playGameLabel.setVisible(true);
+        playGameLabel.setFont(new Font("Serif", Font.BOLD, 18));
+        playGameLabel.setBounds(10, 470, 120, 60);
+        home.add(playGameLabel);
+
+        // Create the new game for HUMAN TO HUMAN
+        JButton HtoHButton = new JButton("Human to Human");
+        HtoHButton.setBounds(110,480,200,40);
+        HtoHButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                isComputer = false;
                 loadUI();
-                // Hide the current panel and buttons
-                humanToHuman.setVisible(false);
-                humanToComputer.setVisible(false);
-                con.setVisible(false);
+                HtoHButton.setVisible(false);
+                home.setVisible(false);
             }
         });
 
-        humanToComputer.addActionListener(new ActionListener() {
+        // Create the new game for HUMAN TO COMPUTER
+        JButton HtoCButton = new JButton("Human to Computer");
+        HtoCButton.setBounds(110,550,200,40);
+        HtoCButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 isComputer = true;
                 loadUI();
-                // Hide the current panel and buttons
-                humanToComputer.setVisible(false);
-                humanToHuman.setVisible(false);
-                con.setVisible(false);
+                HtoCButton.setVisible(false);
+                home.setVisible(false);
             }
         });
-        con.add(humanToHuman);
-        con.add(humanToComputer);
-        add(con);
+        player1Name = new JTextArea("Player1");
+        player1Name.setVisible(true);
+        player1Name.setBounds(340, 520, 90, 25);
+        player1Name.setFont(new Font("Serif", Font.BOLD, 14));
+        home.add(player1Name);
+
+        JLabel vsLabel = new JLabel("VS");
+        vsLabel.setVisible(true);
+        vsLabel.setFont(new Font("Serif", Font.BOLD, 16));
+        vsLabel.setBounds(445, 520, 20, 25);
+        home.add(vsLabel);
+
+        player2Name = new JTextArea("Player2");
+        player2Name.setVisible(true);
+        player2Name.setBounds(480, 520, 90, 25);
+        player2Name.setFont(new Font("Serif", Font.BOLD, 14));
+        home.add(player2Name);
+
+        home.add(HtoHButton);
+        home.add(HtoCButton);
+        add(home);
     }
 
-    // Create the board visualization
     public void loadUI() {
 
         // Initializing board controller
         boardPanel = new BoardController();
 
-        add(boardPanel, BorderLayout.CENTER);
-
-        controls = new JPanel();
-        controls.setLayout(new FlowLayout());
+        gameControls = new JPanel();
+        gameControls.setLayout(new FlowLayout());
 
         // Create the new game
         newGameButton = new JButton("New game");
@@ -150,19 +224,53 @@ public class BoardUI extends JFrame {
                 startNewGame();
             }
         });
-        controls.add(newGameButton);
 
+        // Create the home button
+        homeButton = new JButton("Home");
+        homeButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                for(Window window: JFrame.getWindows()){
+                    window.dispose();
+                }
+                home();
+            }
+        });
+
+        // Player moving status
         statusLabel = new JLabel("");
-        controls.add(statusLabel);
 
-        add(controls, BorderLayout.SOUTH);
+        homeButton.setBounds(10, 600, 20, 20);
+        gameControls.add(homeButton);
+        gameControls.add(newGameButton);
+        gameControls.add(statusLabel);
+
+
+        //Display status of remaining pieces
+        playerPieceStatus = new JPanel();
+        playerPieceStatus.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 10));
+
+        player1Pieces = new JLabel(player1Name.getText() + " Pieces - (9)");
+        player2Pieces = new JLabel(player2Name.getText() + " Pieces - (9)");
+
+        playerPieceStatus.add(player1Pieces);
+        playerPieceStatus.add(player2Pieces);
+
+
+        add(boardPanel, BorderLayout.CENTER);
+        add(playerPieceStatus, BorderLayout.NORTH);
+        add(gameControls, BorderLayout.SOUTH);
 
         startNewGame();
     }
 
     public static void main(String[] args) {
+        home();
+    }
 
+    private static void home(){
         // Creating the board visualization
+
         JFrame game = new BoardUI();
 
         game.setSize(600, 700);

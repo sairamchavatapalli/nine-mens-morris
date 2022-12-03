@@ -5,9 +5,9 @@ import java.util.*;
 public class BoardState {
     public static final int NUMBER_OF_POSITIONS = 24;
     public static final int NUMBER_OF_STARTING_PIECES = 9;
-    public static final boolean IS_FLYING_ALLOWED = false;
-
     public static final List<List<Integer>> POSITION_TO_NEIGHBOURS;
+
+    public static final boolean IS_FLYING_ALLOWED = true;
     private static final Integer[][] positionToNeighboursArray = {
             {1, 9},
             {0, 2, 4},
@@ -34,6 +34,7 @@ public class BoardState {
             {19, 21, 23},
             {14, 22},
     };
+
     public static final List<List<Integer>> POSSIBLE_MILLS;
     private static final Integer[][] possibleMillsArrsy = {
             {0, 1, 2},
@@ -47,7 +48,7 @@ public class BoardState {
             {0, 9, 21},
             {3, 10, 18},
             {6, 11, 15},
-            {1, 4, 7 },
+            {1, 4, 7},
             {16, 19, 22},
             {8, 12, 17},
             {5, 13, 20},
@@ -87,7 +88,19 @@ public class BoardState {
     private int currentPlayer;
     private int[] playerToUnputPieces;
     private int[] playerToRemainingPieces;
+    private boolean millFormedByLastMove;
     private long boardID;
+public boolean isMillFormedByLastMove() {
+        return millFormedByLastMove;
+    }
+
+    public void setMillFormedByLastMove(boolean millFormedByLastMove) {
+        this.millFormedByLastMove = millFormedByLastMove;
+    }
+
+    public int[] getPositionsStateArray() {
+        return positionsState;
+    }
 
     public BoardState() {
         positionsState = new int[24];
@@ -151,18 +164,22 @@ public class BoardState {
         return positionsState[position];
     }
 
+// Return current player
     public int getCurrentPlayer() {
         return currentPlayer;
     }
 
+    // Return other player
     public int getOtherPlayer() {
         return (currentPlayer + 1) % 2;
     }
 
+    // Return the Unused pieces for the player
     public int getUnputPiecesOfPlayer(int player) {
         return playerToUnputPieces[player];
     }
 
+// Return the Unused pieces for the current player
     public int getUnputPiecesOfCurrentPlayer() {
         return playerToUnputPieces[currentPlayer];
     }
@@ -192,6 +209,7 @@ public class BoardState {
                 || getValidMoves(true).isEmpty();
     }
 
+    // Decrease the pieces count for the player
     private void decreaseUnputPiecesOfCurrentPlayer() {
         boardID -= (NUMBER_OF_STARTING_PIECES * 2
                 - playerToUnputPieces[0] - playerToUnputPieces[1])
@@ -218,19 +236,22 @@ public class BoardState {
 
     }
 
-    private void removeFromBoard(int position) {
-        boardID -= positionsState[position] * powersOf3[position];
-
-        positionsState[position] = 0;
-    }
-
     private void putOnBoard(int position, int player) {
         positionsState[position] = player + 1;
 
         boardID += positionsState[position] * powersOf3[position];
     }
 
-    private void tooglePlayer() {
+    // Remove the piece from the board
+    private void removeFromBoard(int position) {
+        boardID -= positionsState[position] * powersOf3[position];
+
+        positionsState[position] = 0;
+    }
+
+    
+
+    public void togglePlayer() {
         boardID -= currentPlayer * powersOf3[NUMBER_OF_STARTING_PIECES];
 
         currentPlayer = getOtherPlayer();
@@ -238,25 +259,26 @@ public class BoardState {
         boardID += currentPlayer * powersOf3[NUMBER_OF_STARTING_PIECES];
     }
 
+    // Function to execute the move
     public void makeMove(Move move) {
+        // Decrease the pieces if it not moving form other place
         if (move.getFromPosition() == -1) {
             decreaseUnputPiecesOfCurrentPlayer();
         } else {
             removeFromBoard(move.getFromPosition());
         }
 
+    // Place the piece on the board
         putOnBoard(move.getToPosition(), currentPlayer);
 
         if (move.getPositionOfTakenPiece() != -1) {
             removeFromBoard(move.getPositionOfTakenPiece());
             playerToRemainingPieces[getOtherPlayer()]--;
         }
-
-        tooglePlayer();
     }
 
     public void undoMove(Move move) {
-        tooglePlayer();
+        togglePlayer();
 
         if (move.getFromPosition() == -1) {
             increaseUnputPiecesOfCurrentPlayer();
