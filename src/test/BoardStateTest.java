@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class BoardStateTest {
 
     @Test
-    void testValidFormingMillAtEndOfStraightLine(){
+    void testValidFormingMillAtEndOfStraightLine() throws InterruptedException {
         BoardUI boardUI = getNewGameBoard();
         boardUI.getBoardPanel().performAction(0);
         boardUI.getBoardPanel().performAction(2);
@@ -23,7 +23,7 @@ public class BoardStateTest {
     }
 
     @Test
-    void testValidFormingMillAtMiddleOfStraightLine(){
+    void testValidFormingMillAtMiddleOfStraightLine() throws InterruptedException {
         BoardUI boardUI = getNewGameBoard();
         boardUI.getBoardPanel().performAction(0);
         boardUI.getBoardPanel().performAction(2);
@@ -36,7 +36,7 @@ public class BoardStateTest {
     }
 
     @Test
-    void testInvalidFormingMillAtCorner(){
+    void testInvalidFormingMillAtCorner() throws InterruptedException {
         BoardUI boardUI = getNewGameBoard();
         boardUI.getBoardPanel().performAction(0);
         boardUI.getBoardPanel().performAction(2);

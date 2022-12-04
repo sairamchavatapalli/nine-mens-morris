@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BoardControllerTest {
 
     @Test
-    void testValidPlacing(){
+    void testValidPlacing() throws InterruptedException {
         //Placing player 1 piece on 0 and player 2 piece on 1
         // player 1 piece on 2, player 2 piece on 3
         // and continue to do same
@@ -30,7 +30,7 @@ class BoardControllerTest {
     }
 
     @Test
-    void testValidFlyingAPiece(){
+    void testValidFlyingAPiece() throws InterruptedException {
         BoardUI boardUI = reduceBoardToLast3Piece();
         //Fly a piece from 21 to 1
         boardUI.getBoardPanel().performAction(21);
@@ -41,7 +41,7 @@ class BoardControllerTest {
     }
 
     @Test
-    void testInvalidFlyingAPieceToOccupied(){
+    void testInvalidFlyingAPieceToOccupied() throws InterruptedException {
         BoardUI boardUI = reduceBoardToLast3Piece();
         //Making sure 17 and 21 has occupied player 2 position first
         assertEquals(2, boardUI.getCurrentGame().getPositionsStateArray()[17]);
@@ -55,7 +55,7 @@ class BoardControllerTest {
     }
 
     @Test
-    void testInvalidPlacingOnOccupiedCell(){
+    void testInvalidPlacingOnOccupiedCell() throws InterruptedException {
         BoardUI boardUI = getNewGameBoard();
         boardUI.getBoardPanel().performAction(16);
         boardUI.getBoardPanel().performAction(16);
@@ -63,7 +63,7 @@ class BoardControllerTest {
     }
 
     @Test
-    void testValidMoving(){
+    void testValidMoving() throws InterruptedException {
         BoardUI boardUI = getBoardAfterAllUnputPieces();
         //Moving player 1 piece from 16th to 19th position
         boardUI.getBoardPanel().performAction(16);
@@ -73,7 +73,7 @@ class BoardControllerTest {
     }
 
     @Test
-    void testInvalidMovingOnOccupiedCell(){
+    void testInvalidMovingOnOccupiedCell() throws InterruptedException {
         BoardUI boardUI = getBoardAfterAllUnputPieces();
         //Placing player 1 piece from 16th to 17th occupied position
         boardUI.getBoardPanel().performAction(16);
@@ -89,7 +89,7 @@ class BoardControllerTest {
     }
 
     @Test
-    void testInvalidMovingOnNonAdjacentCell(){
+    void testInvalidMovingOnNonAdjacentCell() throws InterruptedException {
         BoardUI boardUI = getBoardAfterAllUnputPieces();
         //Placing player 1 piece from 16th to 17th occupied position
         boardUI.getBoardPanel().performAction(16);
@@ -101,7 +101,7 @@ class BoardControllerTest {
     }
 
     @Test
-    void testValidMillRemovingOpponentPiece() {
+    void testValidMillRemovingOpponentPiece() throws InterruptedException {
         BoardUI boardUI = getNewGameBoard();
         boardUI.getBoardPanel().performAction(0);
         boardUI.getBoardPanel().performAction(2);
@@ -130,7 +130,7 @@ class BoardControllerTest {
     }
 
     @Test
-    void testValidNonMillRemovingOpponentPiece() {
+    void testValidNonMillRemovingOpponentPiece() throws InterruptedException {
         BoardUI boardUI = getNewGameBoard();
         boardUI.getBoardPanel().performAction(0);
         boardUI.getBoardPanel().performAction(2);
@@ -143,7 +143,7 @@ class BoardControllerTest {
     }
 
     @Test
-    void testInvalidRemoveMillPiece(){
+    void testInvalidRemoveMillPiece() throws InterruptedException {
         BoardUI boardUI = getNewGameBoard();
         boardUI.getBoardPanel().performAction(0);
         boardUI.getBoardPanel().performAction(2);
@@ -197,7 +197,7 @@ class BoardControllerTest {
         assertEquals(0, boardUI.getCurrentGame().getCurrentPlayer());
     }
 
-    BoardUI getBoardAfterAllUnputPieces(){
+    BoardUI getBoardAfterAllUnputPieces() throws InterruptedException {
         BoardUI boardUI = getNewGameBoard();
         int j = 9;
         for(int i =0; i<18; i = i + 2){
@@ -216,7 +216,7 @@ class BoardControllerTest {
         return boardUI;
     }
 
-    BoardUI reduceBoardToLast3Piece(){
+    BoardUI reduceBoardToLast3Piece() throws InterruptedException {
         BoardUI boardUI = getBoardAfterAllUnputPieces();
         boardUI.getBoardPanel().performAction(14);
         boardUI.getBoardPanel().performAction(23);

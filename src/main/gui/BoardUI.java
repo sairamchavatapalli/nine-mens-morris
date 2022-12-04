@@ -7,6 +7,7 @@ import main.model.Move;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.concurrent.TimeUnit;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -48,7 +49,7 @@ public class BoardUI extends JFrame {
         }
 
         // Function to moving the piece and determining if the game is over
-        public synchronized void makeMove(Move move) {
+        public synchronized void makeMove(Move move) throws InterruptedException {
             if (terminate) {
                 return;
             }
@@ -60,13 +61,18 @@ public class BoardUI extends JFrame {
                 
                 // IF the opponent is computer 
                 if(isComputer) {
-                    statusLabel.setText(player2Name.getText()  + "Making move...");
+                    statusLabel.setText(player2Name.getText()  + " Making move...");
 
                     new Thread(new Runnable() {
                         @Override
                         public void run() {
                             Move move = solver.searchForBestMove();
-                            MoveExecutor.this.makeMove(move);
+                            try {
+                                TimeUnit.SECONDS.sleep(1);
+                                MoveExecutor.this.makeMove(move);
+                            } catch (InterruptedException e) {
+                                e.printStackTrace();
+                            }
 
                         }
                     }).start();
@@ -172,7 +178,7 @@ public class BoardUI extends JFrame {
                 home.setVisible(false);
             }
         });
-
+        player2Name = new JTextArea("Player2");
         // Create the new game for HUMAN TO COMPUTER
         JButton HtoCButton = new JButton("Human to Computer");
         HtoCButton.setBounds(110,550,200,40);
@@ -180,6 +186,7 @@ public class BoardUI extends JFrame {
             @Override
             public void actionPerformed(ActionEvent e) {
                 isComputer = true;
+                player2Name = new JTextArea("Computer");
                 loadUI();
                 HtoCButton.setVisible(false);
                 home.setVisible(false);
@@ -197,7 +204,6 @@ public class BoardUI extends JFrame {
         vsLabel.setBounds(445, 520, 20, 25);
         home.add(vsLabel);
 
-        player2Name = new JTextArea("Player2");
         player2Name.setVisible(true);
         player2Name.setBounds(480, 520, 90, 25);
         player2Name.setFont(new Font("Serif", Font.BOLD, 14));

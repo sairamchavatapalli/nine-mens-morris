@@ -18,7 +18,7 @@ class BoardUITest {
     }
 
     @Test
-    void testTurnChange() {
+    void testTurnChange() throws InterruptedException {
         //Test AC 1.2
         //Check if player 2 gets turn after player1 turn completes
         BoardUI boardUI = new BoardUI();
@@ -29,7 +29,7 @@ class BoardUITest {
     }
 
     @Test
-    void testUnputPiecesAtStartOfGame() {
+    void testUnputPiecesAtStartOfGame() throws InterruptedException {
         //At start of each player's turn, they should have 9 unput pieces
         BoardUI boardUI = new BoardUI();
         boardUI.loadUI();
@@ -40,7 +40,7 @@ class BoardUITest {
     }
 
     @Test
-    void testUnputPiecesAfterPlacing() {
+    void testUnputPiecesAfterPlacing() throws InterruptedException {
         //At start of each player's turn, they should have 9 unput pieces
         //After placing a piece it should decrement by 1
         BoardUI boardUI = new BoardUI();
@@ -56,7 +56,7 @@ class BoardUITest {
     }
 
     @Test
-    void testGameResultWhen2PiecesLeft(){
+    void testGameResultWhen2PiecesLeft() throws InterruptedException {
         BoardUI boardUI = new BoardUI();
         boardUI.loadUI();
         boardUI.startNewGame();

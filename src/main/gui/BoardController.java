@@ -177,14 +177,18 @@ public class BoardController extends JPanel {
             // then clickedOnPosition will have that actual position number instead of -1.
 
             if(clickedOnPosition >= 0){
-                performAction(clickedOnPosition);
+                try {
+                    performAction(clickedOnPosition);
+                } catch (InterruptedException ex) {
+                    ex.printStackTrace();
+                }
                 repaint();
             }
         }
 
     }
 
-    public void performAction(int clickedOnPosition){
+    public void performAction(int clickedOnPosition) throws InterruptedException {
 //        System.out.println("boardUI.getBoardPanel().performAction(" + clickedOnPosition + ");");
         //If mill is already formed then remove the opponent piece from clicked position
         if(board.isMillFormedByLastMove()){
@@ -200,7 +204,7 @@ public class BoardController extends JPanel {
         }
     }
 
-    public void removeOpponentPiece(int clickedOnPosition){
+    public void removeOpponentPiece(int clickedOnPosition) throws InterruptedException {
         //isValidOpponentPieceRemoved - true when
         // clicked position is of opponent position
         // and
@@ -219,7 +223,7 @@ public class BoardController extends JPanel {
             }
         }
     }
-    public void placeOrMovePieces(int clickedOnPosition){
+    public void placeOrMovePieces(int clickedOnPosition) throws InterruptedException {
         //If mill is not formed and position clicked is empty then
         // either we put a piece to empty position
         // or
