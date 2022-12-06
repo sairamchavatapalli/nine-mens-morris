@@ -244,11 +244,12 @@ public class BoardController extends JPanel {
                 board.setMillFormedByLastMove(true);
             } else {
                 // If mill is not formed by current move then complete this move
+                moveExecutor.makeMove(move);
+
                 if(isComputer) {
                     doMakeMove = false;
                 }
-                moveExecutor.makeMove(move);
-
+                
                 move = null;
             }
         }

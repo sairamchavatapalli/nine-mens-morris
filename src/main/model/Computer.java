@@ -160,6 +160,7 @@ public class Computer {
 
             for (Move move : validMoves) {
                 currentBoard.makeMove(move);
+                currentBoard.togglePlayer();
 
                 int value = -alphaBetaPrunningSearch(-beta, -alpha, currentDepth + 1, remainingDepth -1);
 

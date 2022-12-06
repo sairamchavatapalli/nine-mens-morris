@@ -7,10 +7,10 @@ import main.model.Move;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.concurrent.TimeUnit;
+
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+
 
 
 public class BoardUI extends JFrame {
@@ -48,6 +48,20 @@ public class BoardUI extends JFrame {
             this.terminate = true;
         }
 
+        public  synchronized void makeComputerMove(){
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    Move move = solver.searchForBestMove();
+                    try {
+                        MoveExecutor.this.makeMove(move);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+
+                }
+            }).start();
+        }
         // Function to moving the piece and determining if the game is over
         public synchronized void makeMove(Move move) throws InterruptedException {
             if (terminate) {
@@ -55,50 +69,35 @@ public class BoardUI extends JFrame {
             }
             currentGame.makeMove(move);
             boardPanel.repaint();
+            // Toggle the player
+            currentGame.togglePlayer();
 
-            if (currentGame.getCurrentPlayer() == 0) {
-                player1Pieces.setText(player1Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
+            // Check for the game status
+            if (currentGame.hasCurrentPlayerLost()) {
+                String winMessage;
+                if (currentGame.getOtherPlayer() == 1){
+                    winMessage = player2Name.getText() + " won!";
+                } else {
+                    winMessage = player1Name.getText() + " won!";
+                }
+                statusLabel.setText(winMessage);
+            }
+
+            else if (currentGame.getCurrentPlayer() == 1) {
+                player1Pieces.setText(player1Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfOtherPlayer() + ")");
                 
                 // IF the opponent is computer 
                 if(isComputer) {
                     statusLabel.setText(player2Name.getText()  + " Making move...");
-
-                    new Thread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Move move = solver.searchForBestMove();
-                            try {
-                                TimeUnit.SECONDS.sleep(1);
-                                MoveExecutor.this.makeMove(move);
-                            } catch (InterruptedException e) {
-                                e.printStackTrace();
-                            }
-
-                        }
-                    }).start();
+                    makeComputerMove();
                 }
                 else {
                     statusLabel.setText(player2Name.getText()  + " move");
                 }
             } else {
-                player2Pieces.setText(player2Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
-                 
+                player2Pieces.setText(player2Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfOtherPlayer() + ")");
                 statusLabel.setText(player1Name.getText()  + " move");
-            }
-
-            // Toggle the player
-            currentGame.togglePlayer();
-            boardPanel.makeMove();
-
-            // Check for the game status
-            if (currentGame.hasCurrentPlayerLost()) {
-                String winMessage;
-                if (currentGame.getOtherPlayer()+1 == 1){
-                    winMessage = player1Name.getText() + " won!";
-                } else {
-                    winMessage = player2Name.getText() + " won!";
-                }
-                statusLabel.setText(winMessage);
+                boardPanel.makeMove();
             }
         }
 
@@ -125,7 +124,7 @@ public class BoardUI extends JFrame {
         player2Pieces.setText(player2Name.getText() + " Pieces - (" +currentGame.getUnputPiecesOfCurrentPlayer() + ")");
 
         if(isComputer) {
-            solver = new Computer(currentGame, 15, 60000);
+            solver = new Computer(currentGame, 15, 3000);
         }
         boardPanel.makeMove();
     }
