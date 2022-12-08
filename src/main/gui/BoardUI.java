@@ -40,6 +40,14 @@ public class BoardUI extends JFrame {
         return boardPanel;
     }
 
+    public boolean isComputer() {
+        return isComputer;
+    }
+
+    public void setComputer(boolean computer) {
+        isComputer = computer;
+    }
+
     public class MoveExecutor {
         private boolean terminate = false;
 
