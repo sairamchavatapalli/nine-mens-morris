@@ -10,9 +10,7 @@ class BoardControllerComputerTest {
 
     @Test
     void testValidPlacing() throws InterruptedException {
-        //Placing player 1 piece on 0 and player 2 piece on 1
-        // player 1 piece on 2, player 2 piece on 3
-        // and continue to do same
+
         BoardUI boardUI = getBoardAfterAllUnputPieces();
         int j = 1;
         for(int i=0; i< 18; i = i + 2){
@@ -32,7 +30,7 @@ class BoardControllerComputerTest {
     @Test
     void testValidFlyingAPiece() throws InterruptedException {
         BoardUI boardUI = reduceBoardToLast3Piece();
-        //Fly a piece from 21 to 1
+
         boardUI.getBoardPanel().performAction(21);
         boardUI.getBoardPanel().performAction(1);
 
@@ -52,6 +50,22 @@ class BoardControllerComputerTest {
         //position state of 21 should not change and player 2 should have turn
         assertEquals(2, boardUI.getCurrentGame().getPositionsStateArray()[21]);
         assertEquals(1, boardUI.getCurrentGame().getCurrentPlayer());
+    }
+
+    @Test
+    void testValidCellLocationForComputerMove() throws InterruptedException {
+        BoardUI boardUI = getNewGameBoard();
+        boardUI.getBoardPanel().performAction(16);
+        boardUI.getBoardPanel().performAction(16);
+        assertEquals(1, boardUI.getCurrentGame().getPositionsStateArray()[16]);
+    }
+
+    @Test
+    void testFlyingByComputer() throws InterruptedException {
+        BoardUI boardUI = getNewGameBoard();
+        boardUI.getBoardPanel().performAction(16);
+        boardUI.getBoardPanel().performAction(16);
+        assertEquals(1, boardUI.getCurrentGame().getPositionsStateArray()[16]);
     }
 
     @Test
@@ -102,6 +116,64 @@ class BoardControllerComputerTest {
 
     @Test
     void testValidMillRemovingOpponentPiece() throws InterruptedException {
+        BoardUI boardUI = getNewGameBoard();
+        boardUI.getBoardPanel().performAction(0);
+        boardUI.getBoardPanel().performAction(2);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(23);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(3);
+        boardUI.getBoardPanel().performAction(5);
+        boardUI.getBoardPanel().performAction(18);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(20);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(11);
+        boardUI.getBoardPanel().performAction(13);
+        assertEquals(0, boardUI.getCurrentGame().getPositionState(13));
+        assertEquals(1, boardUI.getCurrentGame().getCurrentPlayer());
+    }
+
+    @Test
+    void testFindValidNonMillRemovingOpponentPiece() throws InterruptedException {
+        BoardUI boardUI = getNewGameBoard();
+        boardUI.getBoardPanel().performAction(0);
+        boardUI.getBoardPanel().performAction(2);
+        boardUI.getBoardPanel().performAction(9);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(21);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(14);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(23);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(10);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(3);
+        boardUI.getBoardPanel().performAction(5);
+        boardUI.getBoardPanel().performAction(18);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(13);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(20);
+        boardUI.getBoardPanel().performAction(4);
+        boardUI.getBoardPanel().performAction(11);
+        boardUI.getBoardPanel().performAction(13);
+        assertEquals(0, boardUI.getCurrentGame().getPositionState(13));
+        assertEquals(1, boardUI.getCurrentGame().getCurrentPlayer());
+    }
+
+    @Test
+    void testFindHumanOpponentPiece() throws InterruptedException {
         BoardUI boardUI = getNewGameBoard();
         boardUI.getBoardPanel().performAction(0);
         boardUI.getBoardPanel().performAction(2);
